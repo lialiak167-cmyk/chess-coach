@@ -6,11 +6,17 @@ import { BOARDS, OUTFIT, SLOTS, SLOT_LABEL, type Slot } from '../rewards/items';
 import { play } from '../sound/sfx';
 import { useProgress } from '../store/progress';
 import { useSettings } from '../store/settings';
+import { DebugPanel } from '../components/DebugPanel';
 
 /** Profile → Settings: sound, board theme and owl outfit. Rewards you have not unlocked yet are locked. */
 export function Settings() {
   const s = useSettings();
   const level = levelOf(useProgress((p) => p.xp)).level;
+  const [taps, setTaps] = useState(0);
+  const [debug, setDebug] = useState(false);
+  const tapVersion = () => {
+    if (taps + 1 >= 5) { setTaps(0); setDebug(true); } else setTaps(taps + 1);
+  };
 
   return (
     <>
@@ -54,6 +60,9 @@ export function Settings() {
           </div>
         </div>
       ))}
+
+      <p className="muted small version" onClick={tapVersion}>Chess Coach v{__APP_VERSION__}</p>
+      {debug && <DebugPanel onClose={() => setDebug(false)} />}
     </>
   );
 }
