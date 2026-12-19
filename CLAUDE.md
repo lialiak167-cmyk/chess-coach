@@ -1,14 +1,14 @@
 # CLAUDE.md — Chess Coach
 
 Personal chess-learning PWA (owner ~100 rating, iPhone Safari, English UI, no backend, no online play).
-Read SPEC.md first (phase list on top). Build ONE phase per session; log judgment calls in DECISIONS.md.
+Read SPEC.md first (phase list on top). Build ONE phase per session; log judgment calls in DECISIONS.md. Open issues from the independent review are in AUDIT.md (Medium/Low to-do list).
 
 ## Stack
 Vite + React 19 + TS, chess.js, react-chessboard v5 (options-object API), zustand, idb-keyval, vite-plugin-pwa, stockfish (WASM, lite single-thread, in a Web Worker), vitest.
 
 ## Layout
 - `src/engine/engine.ts` — Stockfish UCI wrapper (serialized queue, `analyse()` returns white-POV scores). Engine files are copied from node_modules to `public/engine/` by `scripts/copy-engine.mjs` (runs on predev/prebuild/pretest; gitignored).
-- `src/coach/` — `types.ts` (ExplanationProvider), `detectors.ts` (chess.js tactic detectors), `ruleBased.ts` (free provider), `claudeApi.ts` (disabled stub), `classify.ts` (eval drop -> best/good/inaccuracy/mistake/blunder).
+- `src/coach/` — `types.ts` (ExplanationProvider), `detectors.ts` (chess.js tactic detectors: hanging, safe forks, discovered attacks, mate threat), `ruleBased.ts` (free provider; `describeMove` judges a move together with its line), `claudeApi.ts` (disabled stub), `classify.ts` (win-% drop + cp-loss floor -> best/good/inaccuracy/mistake/blunder). Regression tests from the audit: `audit.test.ts`.
 - `src/puzzles/` — `types.ts` (compact row format, theme labels), `data.ts` (load/daily/pick), `judge.ts` (move checking), `rating.ts` (Glicko-lite). Data: `public/puzzles/puzzles.json` (built by `scripts/build-puzzles.mjs`; fallback `scripts/seed-puzzles.mjs`; check with `scripts/verify-puzzles.mjs`).
 - `src/learn/units.ts` — Learn path content (units → info/move steps); tested in `units.test.ts`, engine-checked by `scripts/verify-lessons.mjs`. `LessonPlayer` renders a unit, using `PuzzleSolver` (lesson mode) for move steps.
 - `src/openings/` — `courses.ts` (8 opening courses, plain data, moves as `'SAN :: note'`), `drill.ts` (line -> puzzle). `src/watch/` — `replays.ts` (patterns + classic games), `play.ts` (SAN -> plies, `explainPly` fallback), `index.ts` (everything Watch can show). Checked by `courses.test.ts` and `scripts/verify-openings.mjs`.

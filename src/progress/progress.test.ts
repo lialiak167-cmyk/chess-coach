@@ -100,6 +100,9 @@ describe('insights', () => {
     expect(pr[0].go).toEqual({ tab: 'puzzles', theme: 'pin' });
     expect(pr.some((p) => p.go.unit === 'hanging')).toBe(true);
     expect(suggest({ dailyDone: false, gamesPlayed: 1, practice: pr, firstUnfinished: 'values', unitTitle: title }).go.tab).toBe('puzzles');
+    // AUDIT H7: a beginner who has not done the basics is sent to the next lesson first
+    expect(suggest({ dailyDone: false, gamesPlayed: 0, practice: pr, firstUnfinished: 'values', unitTitle: title, unitsDone: 0 }).go).toEqual({ tab: 'learn', unit: 'values' });
+    expect(suggest({ dailyDone: false, gamesPlayed: 0, practice: pr, firstUnfinished: 'forks', unitTitle: title, unitsDone: 5 }).go.tab).toBe('puzzles');
     expect(suggest({ dailyDone: true, gamesPlayed: 1, practice: pr, firstUnfinished: 'values', unitTitle: title }).go).toEqual({ tab: 'puzzles', theme: 'pin' });
     expect(practiceNext(insightsOf({}, []), [], title, null)[0].go.tab).toBe('play');
   });

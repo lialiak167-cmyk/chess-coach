@@ -86,7 +86,7 @@ export function PuzzleSolver({ puzzle, rush, lesson, onDone, onNext, nextLabel =
       else void critiqueWrong(uci);
       return false; // piece snaps back; the player can try again
     }
-    const m = applyUci(chess.current, uci);
+    applyUci(chess.current, uci);
     setFen(chess.current.fen());
     setLastUci(uci);
     setHint(null);
@@ -102,7 +102,7 @@ export function PuzzleSolver({ puzzle, rush, lesson, onDone, onNext, nextLabel =
       if (!rush)
         setSay({
           tone: 'good',
-          text: ['Solved! 🎉', lesson ? lesson.why : `${m.san} was the key. ${coach.whyBest({ fen: puzzle.fen, bestLine: lineOf(puzzle.solution) }) as string}`],
+          text: ['Solved! 🎉', lesson ? lesson.why : (coach.whyBest({ fen: puzzle.fen, bestLine: lineOf(puzzle.solution) }) as string).replace(/^Best is /, 'The key move was ')],
         });
       finish(score, false);
       return true;

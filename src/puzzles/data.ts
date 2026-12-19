@@ -19,10 +19,10 @@ export function loadPuzzles(): Promise<Puzzle[]> {
 
 export const todayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-/** Same puzzle for everybody on a given day: an easy-to-medium one picked by a date hash. */
+/** Same puzzle for everybody on a given day: an easy one (the owner is a beginner) picked by a date hash. */
 export function dailyPuzzle(all: Puzzle[], day = todayKey()): Puzzle | null {
   if (!all.length) return null;
-  const pool = all.filter((p) => p.rating >= 500 && p.rating <= 1300);
+  const pool = all.filter((p) => p.rating >= 400 && p.rating <= 900);
   const list = pool.length >= 10 ? pool : all;
   let h = 0;
   for (const ch of day) h = (h * 31 + ch.charCodeAt(0)) >>> 0;

@@ -1,5 +1,5 @@
 import { Chess, type Square } from 'chess.js';
-import { classify, winDrop } from '../coach/classify';
+import { classify, cpLoss, winDrop } from '../coach/classify';
 import type { Verdict } from '../coach/types';
 import { hangingPieces, moveFacts, VALUE } from '../coach/detectors';
 import type { Line } from '../engine/engine';
@@ -87,7 +87,7 @@ export function reviewMove(fenBefore: string, uci: string, best: Line, after: Li
     /* keep san */
   }
   const drop = winDrop(best.cp, after.cp, mover);
-  const verdict = classify(drop, bestUci === uci);
+  const verdict = classify(drop, bestUci === uci, cpLoss(best.cp, after.cp, mover), after.cp * (mover === 'w' ? 1 : -1));
   const phase = phaseOf(fenBefore);
   const bad = verdict === 'inaccuracy' || verdict === 'mistake' || verdict === 'blunder';
   return { ply, san, uci, bestUci, bestSan, fenBefore, verdict, drop, phase, tag: bad ? errorTag(fenBefore, uci, best, after, phase) : undefined, best, after };

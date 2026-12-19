@@ -74,7 +74,12 @@ export function practiceNext(ins: Insights, completed: string[], unitTitle: (id:
 
 export interface Suggestion { title: string; sub: string; go: Practice['go'] }
 /** The single best next activity for the Home screen. */
-export function suggest(a: { dailyDone: boolean; gamesPlayed: number; practice: Practice[]; firstUnfinished: string | null; unitTitle: (id: string) => string }): Suggestion {
+/** Until this many Learn units are done, a ~100-rated beginner is sent to the next lesson before any puzzle. */
+export const BASICS_UNITS = 4;
+
+export function suggest(a: { dailyDone: boolean; gamesPlayed: number; practice: Practice[]; firstUnfinished: string | null; unitTitle: (id: string) => string; unitsDone?: number }): Suggestion {
+  if (a.firstUnfinished && (a.unitsDone ?? BASICS_UNITS) < BASICS_UNITS)
+    return { title: `Next lesson: ${a.unitTitle(a.firstUnfinished)}`, sub: 'Learn the basics first: short steps, and you make the moves.', go: { tab: 'learn', unit: a.firstUnfinished } };
   if (!a.dailyDone) return { title: 'Today\'s daily puzzle', sub: 'A fresh puzzle, same for the whole day. +10 bonus XP.', go: { tab: 'puzzles' } };
   const p = a.practice[0];
   if (p && p.go.tab !== 'play') return { title: p.label, sub: p.why, go: p.go };
