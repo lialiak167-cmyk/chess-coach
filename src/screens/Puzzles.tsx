@@ -4,13 +4,20 @@ import { PuzzleSolver, type PuzzleResult } from '../components/PuzzleSolver';
 import { dailyPuzzle, loadPuzzles, pickNear, themeCounts, todayKey } from '../puzzles/data';
 import { themeLabel, type Puzzle } from '../puzzles/types';
 import { usePuzzles } from '../store/puzzles';
+import { useProgress } from '../store/progress';
+import { useNav } from '../components/TabBar';
+import { XP } from '../progress/xp';
 
 type Mode = { kind: 'menu' } | { kind: 'themes' } | { kind: 'daily' } | { kind: 'rated' } | { kind: 'theme'; theme: string } | { kind: 'rush' };
 
 export function Puzzles() {
   const [all, setAll] = useState<Puzzle[] | null>(null);
   const [error, setError] = useState(false);
-  const [mode, setMode] = useState<Mode>({ kind: 'menu' });
+  const [mode, setMode] = useState<Mode>(() => {
+    const theme = useNav.getState().puzzleTheme;
+    if (theme) useNav.setState({ puzzleTheme: null });
+    return theme ? { kind: 'theme', theme } : { kind: 'menu' };
+  });
 
   useEffect(() => {
     loadPuzzles().then(setAll).catch(() => setError(true));
@@ -111,7 +118,10 @@ function Trainer({ all, mode, back }: { all: Puzzle[]; mode: Exclude<Mode, { kin
     const rated = mode.kind === 'rated';
     before.current = usePuzzles.getState().rating.rating;
     st.record({ id: puzzle.id, rating: puzzle.rating, themes: puzzle.themes, score: r.score, rated });
-    if (mode.kind === 'daily') st.setDaily(todayKey(), r.score >= 0.5);
+    if (mode.kind === 'daily') {
+      if (st.daily?.day !== todayKey() && r.score >= 0.5) useProgress.getState().award(XP.daily, 'Daily puzzle');
+      st.setDaily(todayKey(), r.score >= 0.5);
+    }
     setLast({ delta: usePuzzles.getState().rating.rating - before.current, score: r.score });
   };
   const next = () => {

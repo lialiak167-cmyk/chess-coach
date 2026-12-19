@@ -76,3 +76,24 @@ button { font: inherit; color: var(--text); border: 0; cursor: pointer; }
 .movelist button { min-height: 40px; min-width: 44px; padding: 0 8px; border-radius: 8px; background: var(--card); font-weight: 600; }
 .movelist button small { color: var(--muted); margin-right: 3px; font-weight: 400; }
 .movelist button.on { background: var(--green); color: #fff; } .movelist button.on small { color: #e4f3d4; }
+
+/* Phase 5: progress, profile, review */
+.card { background: var(--card); border-radius: 14px; padding: 12px 14px; margin: 10px 0; }
+.card ul { margin: 6px 0 0; padding-left: 18px; } .card h3 { font-size: 15px; margin: 14px 0 6px; color: var(--muted); }
+.row-between { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.big { font-size: 28px; font-weight: 800; } .small { font-size: 13px; } .right { text-align: right; } .ok { color: var(--green); font-weight: 700; }
+.bar { height: 10px; border-radius: 6px; background: #1f1d1b; margin: 10px 0 6px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--green); border-radius: 6px; transition: width .3s; }
+.bar.slim { height: 8px; margin: 0; flex: 1; } .bar.bad i { background: var(--warn); }
+.meter { display: grid; grid-template-columns: 110px 1fr 64px; gap: 8px; align-items: center; margin: 8px 0; font-size: 14px; }
+.spark { width: 100%; height: 56px; margin: 8px 0; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .two .card { margin: 0; }
+.seg.goals { margin: 10px 0 4px; } .seg.goals button { min-height: 44px; }
+.practice { text-align: left; padding: 8px 16px; display: flex; flex-direction: column; font-size: 17px; } .practice small { font-weight: 400; color: var(--muted); font-size: 13px; }
+.badges { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.badge { background: var(--card); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; opacity: .4; filter: grayscale(1); }
+.badge.got { opacity: 1; filter: none; border: 2px solid var(--green); } .badge span { font-size: 26px; } .badge small { color: var(--muted); }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(76px + env(safe-area-inset-bottom)); background: var(--green); color: #fff; font-weight: 700; padding: 10px 16px; border-radius: 22px; box-shadow: 0 4px 14px rgba(0,0,0,.5); z-index: 50; max-width: 92%; text-align: center; }
+.review { padding: 4px 4px 16px; } .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.chip { background: var(--card); border-radius: 14px; padding: 4px 10px; font-size: 13px; } .chip.mistake, .chip.blunder { color: var(--bad); } .chip.inaccuracy { color: var(--warn); } .chip.best { color: var(--green); }
+.keymove p { margin: 6px 0; } .mini-board { max-width: 300px; margin: 8px auto; }

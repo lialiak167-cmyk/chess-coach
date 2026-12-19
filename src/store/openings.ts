@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { get, set } from 'idb-keyval';
+import { useProgress } from './progress';
 
 interface OpeningsState {
   loaded: boolean;
@@ -16,6 +17,7 @@ export const useOpenings = create<OpeningsState>((setState, getState) => ({
     if (getState().drilled.includes(id)) return;
     setState({ drilled: [...getState().drilled, id] });
     void set(KEY, { drilled: getState().drilled });
+    useProgress.getState().onDrill();
   },
 }));
 

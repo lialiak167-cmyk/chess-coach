@@ -1,7 +1,21 @@
 import { create } from 'zustand';
 
 export type Tab = 'home' | 'learn' | 'puzzles' | 'play' | 'watch' | 'profile';
-export const useNav = create<{ tab: Tab; go: (t: Tab) => void }>((set) => ({ tab: 'home', go: (tab) => set({ tab }) }));
+interface Nav {
+  tab: Tab;
+  /** one-shot deep links, read (and cleared) by Puzzles / Learn when they open */
+  puzzleTheme: string | null;
+  learnUnit: string | null;
+  go: (t: Tab) => void;
+  open: (t: Tab, o?: { theme?: string; unit?: string }) => void;
+}
+export const useNav = create<Nav>((set) => ({
+  tab: 'home',
+  puzzleTheme: null,
+  learnUnit: null,
+  go: (tab) => set({ tab }),
+  open: (tab, o) => set({ tab, puzzleTheme: o?.theme ?? null, learnUnit: o?.unit ?? null }),
+}));
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'home', label: 'Home', icon: '⌂' },
