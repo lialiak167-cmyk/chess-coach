@@ -64,3 +64,10 @@
 - **Rewards:** unlocked by XP level only (`src/rewards/items.ts`): 7 board themes (levels 1–8) and owl outfits in 3 slots (hat, glasses, neckwear; levels 2–7). Board themes are `[data-board=…]` blocks in tokens.css, set on `<html>` by App; a theme that is not unlocked falls back to Meadow. The owl wears the choice everywhere (`Coach` reads Settings; previews pass `outfit`). Medals are SVG (`Medal`), tier + glyph per badge in `progress/medals.ts`; the emoji icons remain only in toasts.
 - **Profile:** now has three views, Stats / Collection / Settings (Settings is new; there was none before). Level/XP and daily goal stay on top of all three.
 
+
+## Audit pass (see AUDIT.md)
+- **Forks must be safe:** a check that just hangs the checking piece is a sacrifice, not a fork. `describeMove` checks, in order: mate, a line ending in mate, a sacrifice that wins material back, a safe fork, a discovered attack, then captures ("for free" / "wins more" / "even trade"). Lines of 3+ plies are shown as "The line to remember". Mate wording avoids "forced" unless the engine reports a mate score (lesson trap lines are not forced).
+- **Verdicts:** only the engine move (or ≤ 10 cp worse) is "Best move!", otherwise "good"; a cp-loss floor (150 → inaccuracy, 300 → mistake, only inaccuracy while still ≥ +10) catches material given away in decided games. Accuracy % still uses the Lichess win-% formula.
+- **Play async safety:** a generation counter (`gen` ref in Play) is bumped on new game / takeback / resign / Menu; engine continuations from an older generation are dropped.
+- **Beginner order:** Home suggests the next lesson until 4 units are done; the daily puzzle is now picked from 400–900 (was 500–1300).
+- **Lesson fixes:** pawn-fork king moved off the e-file (…Re5 pinned the pawn), bishop skewer with the king far from the rook, K+P step now `Ke6` from e5, false notes fixed (Petroff e4, Elephant trap "pin", Caro-Kann h6, discovered double check). A test now requires every fork/skewer lesson to win a piece against every reply.

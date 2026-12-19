@@ -276,7 +276,7 @@ export const COURSES: Course[] = [
       {
         id: 'qg-elephant',
         title: 'Elephant trap',
-        summary: 'If White greedily takes on d5 with the knight, Black wins a piece because of the pin on the d-file.',
+        summary: 'If White greedily takes on d5 with the knight, Black wins a piece: the f6 knight only looked pinned, because after Bxd8 the check Bb4+ wins the queen back.',
         pov: 'black',
         moves: P([
           'd4', 'd5', 'c4', 'e6', 'Nc3', 'Nf6', 'Bg5',
@@ -563,7 +563,7 @@ export const COURSES: Course[] = [
           'Ng3',
           'Bg6',
           'h4',
-          'h6 :: Stops h5.',
+          'h6 :: Makes an escape square on h7, so h5 will not trap the bishop on g6.',
           'Nf3',
           'Nd7',
         ]),
@@ -674,7 +674,7 @@ export const COURSES: Course[] = [
           'cxd5',
           'exd5',
           'Nxd5?? :: White falls for it.',
-          'Nxd5! :: The queen is pinned on d8.',
+          'Nxd5! :: The f6 knight was never really pinned: if Bxd8, then Bb4+ wins the queen back and Black stays a piece up.',
           'Bxd8',
           'Bb4+',
           'Qd2',

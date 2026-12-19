@@ -7,6 +7,7 @@ import { suggest } from '../progress/insights';
 import { todayKey } from '../puzzles/data';
 import { shownStreak, todayXp, useProgress } from '../store/progress';
 import { usePuzzles } from '../store/puzzles';
+import { useLearn } from '../store/learn';
 import { Quick } from './Quick';
 import { unitTitle, usePractice } from './Profile';
 
@@ -15,12 +16,13 @@ export function Home() {
   const [quick, setQuick] = useState(false);
   const p = useProgress();
   const daily = usePuzzles((s) => s.daily);
+  const unitsDone = useLearn((s) => s.completed.length);
   const { practice, firstUnfinished } = usePractice();
   if (quick) return <Quick onExit={() => setQuick(false)} />;
 
   const lv = levelOf(p.xp);
   const today = todayXp(p);
-  const next = suggest({ dailyDone: daily?.day === todayKey(), gamesPlayed: p.games.length, practice, firstUnfinished, unitTitle });
+  const next = suggest({ dailyDone: daily?.day === todayKey(), gamesPlayed: p.games.length, practice, firstUnfinished, unitTitle, unitsDone });
   return (
     <div className="pad">
       <Hero />

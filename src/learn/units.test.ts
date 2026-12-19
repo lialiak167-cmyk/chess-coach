@@ -59,4 +59,36 @@ describe('learn units', () => {
       expect(c.isCheckmate(), s.fen).toBe(true);
     }
   });
+
+  // AUDIT C2/C3: a fork or skewer lesson must really win material against EVERY defence, not just the reply in the line.
+  it('fork and skewer lessons win a piece against every reply', () => {
+    const VAL: Record<string, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+    const steps = UNITS.filter((u) => u.id === 'forks' || u.id === 'skewers').flatMap((u) => u.steps.filter((s): s is MoveStep => s.kind === 'move'));
+    expect(steps.length).toBeGreaterThanOrEqual(5);
+    for (const s of steps) {
+      const c = new Chess(s.fen);
+      play(c, s.line[0]);
+      const me = new Chess(s.fen).turn();
+      for (const reply of c.moves({ verbose: true })) {
+        const d = new Chess(c.fen());
+        d.move(reply);
+        const wins = d.moves({ verbose: true }).some((m) => {
+          if (!m.captured || VAL[m.captured] < 3) return false;
+          const e = new Chess(d.fen());
+          e.move(m);
+          const safe = e.attackers(m.to as Square, me === 'w' ? 'b' : 'w').length === 0;
+          return safe || m.piece === 'p'; // a pawn taking a defended piece still wins 2+ points
+        });
+        expect(wins, `${s.prompt} — after ${reply.san}`).toBe(true);
+      }
+    }
+  });
+
+  it('audited wrong claims stay fixed', () => {
+    const all = JSON.stringify(UNITS);
+    expect(all).not.toContain('pinned d7 knight');
+    expect(all).not.toContain('the e4 pawn is protected');
+    expect(all).not.toContain('wins a queen for a knight');
+  });
 });
+

@@ -53,7 +53,7 @@ export function forkTargets(fen: string, from: Square): Square[] {
   // kings are not capturable in move lists: add checks on the king separately
   const king = piecesOf(chess, enemy).find((p) => p.type === 'k');
   if (king && chess.attackers(king.square, me.color).includes(from)) out.push(king.square);
-  return out;
+  return [...new Set(out)]; // the king can show up twice (as a 'capture' in the flipped position and as a check)
 }
 
 export interface MoveFacts {
@@ -66,7 +66,8 @@ export interface MoveFacts {
   mate: boolean;
   castle: boolean;
   promotion?: PieceSymbol;
-  fork: Square[]; // squares of 2+ valuable pieces attacked at once
+  fork: Square[]; // squares of 2+ valuable pieces attacked at once (only when the forking piece itself is safe)
+  discovered?: { by: Square; piece: PieceSymbol; target: Square; targetPiece: PieceSymbol }; // a line piece behind the moved one now hits something big
   opening: boolean; // first ~10 moves
   develops: boolean; // minor piece leaves back rank
   centerPawn: boolean;
@@ -85,8 +86,12 @@ export function moveFacts(fen: string, uci: string): MoveFacts | null {
   }
   const after = chess.fen();
   const backRank = mover === 'w' ? '1' : '8';
-  const fork = m.piece === 'k' ? [] : forkTargets(after, m.to).filter((s) => s !== m.to);
-  const hang = hangingPieces(after, mover).find((t) => t.square === m.to) ?? hangingPieces(after, mover)[0];
+  const hangs = hangingPieces(after, mover);
+  const hang = hangs.find((t) => t.square === m.to) ?? hangs[0];
+  // A "fork" only counts if the forking piece cannot simply be taken: a queen check that the opponent captures
+  // is a sacrifice, not a fork.
+  const movedHangs = hangs.some((t) => t.square === m.to);
+  const fork = m.piece === 'k' || movedHangs ? [] : forkTargets(after, m.to).filter((s) => s !== m.to);
   return {
     san: m.san,
     piece: m.piece,
@@ -102,8 +107,44 @@ export function moveFacts(fen: string, uci: string): MoveFacts | null {
     develops: (m.piece === 'n' || m.piece === 'b') && m.from[1] === backRank,
     centerPawn: m.piece === 'p' && ['d4', 'e4', 'd5', 'e5'].includes(m.to),
     hangsPiece: hang,
+    discovered: discoveredAttack(fen, after, m.from, m.to),
     winsMaterial: m.captured ? VALUE[m.captured] : 0,
   };
+}
+
+/**
+ * Discovered attack: moving the piece from `from` opens a line, and one of the mover's bishops/rooks/queens
+ * (not the piece that moved) now attacks the enemy king or a piece worth 3+ that it did not attack before.
+ */
+export function discoveredAttack(fenBefore: string, fenAfter: string, from: Square, to: Square): MoveFacts['discovered'] {
+  const before = new Chess(fenBefore);
+  const after = new Chess(fenAfter);
+  const me = before.turn();
+  const enemy: Color = me === 'w' ? 'b' : 'w';
+  const targets = piecesOf(after, enemy).filter((p) => p.type === 'k' || VALUE[p.type] >= 3);
+  let best: MoveFacts['discovered'];
+  for (const t of targets) {
+    const old = new Set(before.attackers(t.square, me));
+    for (const a of after.attackers(t.square, me)) {
+      if (a === to || old.has(a) || a === from) continue;
+      const pc = after.get(a);
+      if (!pc || !'brq'.includes(pc.type)) continue;
+      // the old square must lie between the line piece and the target
+      if (!between(a, t.square).includes(from)) continue;
+      if (!best || t.type === 'k' || VALUE[t.type] > VALUE[best.targetPiece]) best = { by: a, piece: pc.type, target: t.square, targetPiece: t.type };
+    }
+  }
+  return best;
+}
+
+/** Squares strictly between two squares on a rank, file or diagonal ([] otherwise). */
+export function between(a: string, b: string): string[] {
+  const fx = a.charCodeAt(0), fy = Number(a[1]), tx = b.charCodeAt(0), ty = Number(b[1]);
+  const dx = Math.sign(tx - fx), dy = Math.sign(ty - fy);
+  if (!(fx === tx || fy === ty || Math.abs(tx - fx) === Math.abs(ty - fy))) return [];
+  const out: string[] = [];
+  for (let x = fx + dx, y = fy + dy; x !== tx || y !== ty; x += dx, y += dy) out.push(String.fromCharCode(x) + y);
+  return out;
 }
 
 /** Does the side NOT to move threaten mate in one if it were its turn? */

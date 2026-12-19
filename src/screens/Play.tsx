@@ -5,7 +5,7 @@ import { EvalBar } from '../components/EvalBar';
 import { CoachBubble, type Mood } from '../components/CoachBubble';
 import { BOTS, botMove, type BotLevel } from '../engine/bots';
 import { getEngine, type Line } from '../engine/engine';
-import { classify, VERDICT_LABEL, winDrop } from '../coach/classify';
+import { classify, cpLoss, VERDICT_LABEL, winDrop } from '../coach/classify';
 import { coachProvider as coach } from '../coach/ruleBased';
 import type { HintSteps, Verdict } from '../coach/types';
 import { useSettings } from '../store/settings';
@@ -38,6 +38,11 @@ export function Play() {
   const [gameNo, setGameNo] = useState(0); // remounts the review for every new game
   const pre = useRef<Promise<Line> | null>(null); // best line for the current position (my turn)
   const game = useRef(new Chess());
+  // Bumped on every new game, takeback, resign and Menu: async engine work started before that is stale and must not
+  // touch the board (otherwise a late critique could pause the game, or the bot could play from the wrong position).
+  const gen = useRef(0);
+  // botReply is memoised, so it reads the player's colour from a ref (a stale closure once said "You won!" after a loss)
+  const colorRef = useRef<'w' | 'b'>('w');
   const level: BotLevel = BOTS.find((b) => b.elo === botLevel) ?? BOTS[1];
 
   const ended = new Chess(fen);
@@ -46,18 +51,22 @@ export function Play() {
   const myTurn = new Chess(fen).turn() === color;
 
   const analyseMyTurn = useCallback((f: string) => {
+    const g0 = gen.current;
     const p = getEngine().analyse(f, { depth: 12 }).then((l) => l[0]);
     pre.current = p;
-    p.then((l) => setEvalLine(l)).catch(() => {});
+    p.then((l) => g0 === gen.current && setEvalLine(l)).catch(() => {});
   }, []);
 
   const botReply = useCallback(
     async (f: string) => {
       if (new Chess(f).isGameOver()) return;
+      const g0 = gen.current;
       setThinking(true);
       try {
         const uci = await botMove(f, level);
+        if (g0 !== gen.current) return; // the game changed while the bot was thinking
         const g = game.current;
+        if (g.fen() !== f) return;
         const before = g.fen();
         const m = apply(g, uci);
         setRecs((r) => [...r, { uci, san: m.san, fenBefore: before, by: 'bot' }]);
@@ -65,19 +74,23 @@ export function Play() {
         if (!g.isGameOver()) analyseMyTurn(g.fen());
         else endText(g);
       } finally {
-        setThinking(false);
+        if (g0 === gen.current) setThinking(false);
       }
     },
     [level, analyseMyTurn],
   );
 
   function endText(g: Chess) {
+    const color = colorRef.current;
     const msg = g.isCheckmate() ? (g.turn() === color ? 'Checkmate. You lost this one. Use Takeback and look at what happened!' : 'Checkmate! You won! 🎉') : 'The game is a draw.';
     setSay({ tone: g.isCheckmate() && g.turn() !== color ? 'good' : 'info', text: [msg] });
   }
 
   const start = (c: 'w' | 'b') => {
+    gen.current++;
+    getEngine().clearQueue();
     game.current = new Chess();
+    colorRef.current = c;
     setColor(c);
     setFen(game.current.fen());
     setRecs([]);
@@ -117,15 +130,19 @@ export function Play() {
   async function critiqueMove(fenBefore: string, uci: string, fenAfter: string, san: string) {
     setSay({ tone: 'info', text: [`Checking ${san}…`], pending: true });
     const after = new Chess(fenAfter);
+    const g0 = gen.current;
+    const stale = () => g0 !== gen.current;
     try {
       const best = await (pre.current ?? getEngine().analyse(fenBefore, { depth: 12 }).then((l) => l[0]));
       const aft = after.isGameOver()
         ? { cp: after.isCheckmate() ? (color === 'w' ? 10000 : -10000) : 0, mate: null, depth: 0, pv: [] as string[] }
         : (await getEngine().analyse(fenAfter, { depth: 12 }))[0];
+      if (stale()) return;
       setEvalLine(aft);
       if (after.isGameOver()) return endText(after);
-      const verdict: Verdict = classify(winDrop(best.cp, aft.cp, color), best.pv[0] === uci);
+      const verdict: Verdict = classify(winDrop(best.cp, aft.cp, color), best.pv[0] === uci, cpLoss(best.cp, aft.cp, color), aft.cp * (color === 'w' ? 1 : -1));
       const text = await coach.critique({ fenBefore, moveUci: uci, bestLine: best, afterLine: aft, verdict });
+      if (stale()) return;
       const bad = verdict === 'mistake' || verdict === 'blunder';
       setSay({
         tone: verdict === 'best' ? 'good' : verdict === 'good' ? 'info' : verdict === 'inaccuracy' ? 'warn' : 'bad',
@@ -143,6 +160,7 @@ export function Play() {
   }
 
   const resign = () => {
+    gen.current++;
     getEngine().clearQueue();
     setThinking(false);
     setPaused(false);
@@ -152,11 +170,13 @@ export function Play() {
 
   const keepGoing = () => {
     setPaused(false);
+    if (game.current.turn() === color || game.current.isGameOver()) return; // only the bot's turn needs a reply
     void botReply(game.current.fen()).catch(() => {});
   };
 
   /** Undo my last move (and the bot's reply if it already happened). */
   const takeBack = () => {
+    gen.current++;
     getEngine().clearQueue();
     const g = game.current;
     const hist = g.history().length;
@@ -233,7 +253,7 @@ export function Play() {
         <span>{level.name} ≈{level.elo}{thinking ? ' · thinking…' : ''}</span>
         <span>
           {!over && recs.length > 0 && <button className="link" onClick={resign}>Resign</button>}
-          <button className="link" onClick={() => { getEngine().clearQueue(); setStarted(false); }}>Menu</button>
+          <button className="link" onClick={() => { gen.current++; getEngine().clearQueue(); setThinking(false); setStarted(false); }}>Menu</button>
         </span>
       </div>
       <div className="board-row">
