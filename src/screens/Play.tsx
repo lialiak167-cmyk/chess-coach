@@ -9,6 +9,7 @@ import { classify, VERDICT_LABEL, winDrop } from '../coach/classify';
 import { coachProvider as coach } from '../coach/ruleBased';
 import type { HintSteps, Verdict } from '../coach/types';
 import { useSettings } from '../store/settings';
+import { GameReview, type Result } from '../components/GameReview';
 
 interface Rec { uci: string; san: string; fenBefore: string; by: 'me' | 'bot' }
 interface Say { tone: 'info' | 'good' | 'warn' | 'bad'; text: string[]; retry?: boolean; pending?: boolean }
@@ -33,11 +34,15 @@ export function Play() {
   const [hint, setHint] = useState<HintSteps | null>(null);
   const [thinking, setThinking] = useState(false);
   const [paused, setPaused] = useState(false); // waiting for "Keep going" / "Try again"
+  const [resigned, setResigned] = useState(false);
+  const [gameNo, setGameNo] = useState(0); // remounts the review for every new game
   const pre = useRef<Promise<Line> | null>(null); // best line for the current position (my turn)
   const game = useRef(new Chess());
   const level: BotLevel = BOTS.find((b) => b.elo === botLevel) ?? BOTS[1];
 
-  const over = new Chess(fen).isGameOver();
+  const ended = new Chess(fen);
+  const over = ended.isGameOver() || resigned;
+  const result: Result = resigned ? 'resigned' : ended.isCheckmate() ? (ended.turn() === color ? 'loss' : 'win') : 'draw';
   const myTurn = new Chess(fen).turn() === color;
 
   const analyseMyTurn = useCallback((f: string) => {
@@ -68,7 +73,7 @@ export function Play() {
 
   function endText(g: Chess) {
     const msg = g.isCheckmate() ? (g.turn() === color ? 'Checkmate. You lost this one. Use Takeback and look at what happened!' : 'Checkmate! You won! 🎉') : 'The game is a draw.';
-    setSay({ tone: g.isCheckmate() && g.turn() !== color ? 'good' : 'info', text: [msg, 'A full Game Review arrives in phase 5.'] });
+    setSay({ tone: g.isCheckmate() && g.turn() !== color ? 'good' : 'info', text: [msg] });
   }
 
   const start = (c: 'w' | 'b') => {
@@ -80,6 +85,8 @@ export function Play() {
     setHint(null);
     setHintStage(0);
     setPaused(false);
+    setResigned(false);
+    setGameNo((n) => n + 1);
     setEvalLine({ cp: 0, mate: null, depth: 0, pv: [] });
     setStarted(true);
     if (c === 'w') analyseMyTurn(game.current.fen());
@@ -134,6 +141,14 @@ export function Play() {
       /* cancelled by takeback */
     }
   }
+
+  const resign = () => {
+    getEngine().clearQueue();
+    setThinking(false);
+    setPaused(false);
+    setResigned(true);
+    setSay({ tone: 'info', text: ['You resigned. Everybody loses games, the review will show what to learn.'] });
+  };
 
   const keepGoing = () => {
     setPaused(false);
@@ -216,7 +231,10 @@ export function Play() {
     <div className="game">
       <div className="game-top">
         <span>{level.name} ≈{level.elo}{thinking ? ' · thinking…' : ''}</span>
-        <button className="link" onClick={() => { getEngine().clearQueue(); setStarted(false); }}>Resign / Menu</button>
+        <span>
+          {!over && recs.length > 0 && <button className="link" onClick={resign}>Resign</button>}
+          <button className="link" onClick={() => { getEngine().clearQueue(); setStarted(false); }}>Menu</button>
+        </span>
       </div>
       <div className="board-row">
         <EvalBar cp={evalLine.cp} mate={evalLine.mate} orientation={color === 'w' ? 'white' : 'black'} />
@@ -236,9 +254,10 @@ export function Play() {
       <div className="actions">
         <button onClick={showHint} disabled={!myTurn || over || thinking || paused}>💡 Hint{hintStage ? ` ${hintStage}/3` : ''}</button>
         <button onClick={showWhy} disabled={thinking && !recs.length}>❓ Why?</button>
-        <button onClick={takeBack} disabled={!recs.length || thinking}>↩ Takeback</button>
+        <button onClick={takeBack} disabled={!recs.length || thinking || over}>↩ Takeback</button>
         {over && <button className="primary" onClick={() => setStarted(false)}>New game</button>}
       </div>
+      {over && <GameReview key={gameNo} recs={recs} finalFen={fen} color={color} result={result} elo={level.elo} />}
     </div>
   );
 }

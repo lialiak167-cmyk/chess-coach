@@ -4,10 +4,17 @@ import { LessonPlayer } from '../components/LessonPlayer';
 import { Openings } from './Openings';
 import { UNITS } from '../learn/units';
 import { useLearn } from '../store/learn';
+import { useNav } from '../components/TabBar';
 
 export function Learn() {
   const { completed, complete } = useLearn();
-  const [open, setOpen] = useState<string | null>(null);
+  const [open, setOpen] = useState<string | null>(() => {
+    const id = useNav.getState().learnUnit;
+    if (id) useNav.setState({ learnUnit: null });
+    const idx = UNITS.findIndex((u) => u.id === id);
+    const first = UNITS.findIndex((u) => !useLearn.getState().completed.includes(u.id));
+    return idx >= 0 && (first < 0 || idx <= first) ? id : null; // only unlocked units open directly
+  });
   const [note, setNote] = useState('');
   const [section, setSection] = useState<'path' | 'openings'>('path');
   const unit = UNITS.find((u) => u.id === open);

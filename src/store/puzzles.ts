@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { get, set } from 'idb-keyval';
+import { useProgress } from './progress';
 import { START, updateRating, type Rating } from '../puzzles/rating';
 
 interface Stat { ok: number; total: number }
@@ -46,6 +47,7 @@ export const usePuzzles = create<PuzzleState>((setState, getState) => ({
     }
     setState(next);
     persist(getState());
+    useProgress.getState().onPuzzle({ score, rated, rating: getState().rating.rating });
   },
   setDaily: (day, ok) => {
     setState({ daily: { day, ok } });
@@ -55,6 +57,7 @@ export const usePuzzles = create<PuzzleState>((setState, getState) => ({
     if (n > getState().rushBest) {
       setState({ rushBest: n });
       persist(getState());
+      useProgress.getState().onRush(n);
     }
   },
 }));

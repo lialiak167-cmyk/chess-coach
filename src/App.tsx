@@ -3,11 +3,13 @@ import { Home } from './screens/Home';
 import { Learn } from './screens/Learn';
 import { Play } from './screens/Play';
 import { Puzzles } from './screens/Puzzles';
-import { Soon } from './screens/Soon';
+import { Profile } from './screens/Profile';
+import { useProgress } from './store/progress';
 import { Watch } from './screens/Watch';
 
 export function App() {
   const tab = useNav((s) => s.tab);
+  const toast = useProgress((s) => s.toast);
   return (
     <div className="app">
       <main className="screen">
@@ -16,8 +18,9 @@ export function App() {
         {tab === 'learn' && <Learn />}
         {tab === 'puzzles' && <Puzzles />}
         {tab === 'watch' && <Watch />}
-        {tab === 'profile' && <Soon title="Profile" phase={5} text="XP, streak, stats, strengths and what to practice next." />}
+        {tab === 'profile' && <Profile />}
       </main>
+      {toast && <div className="toast" role="status">{toast}</div>}
       <TabBar />
     </div>
   );

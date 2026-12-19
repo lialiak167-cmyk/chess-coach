@@ -1,20 +1,47 @@
+import { useState } from 'react';
 import { CoachBubble } from '../components/CoachBubble';
 import { useNav } from '../components/TabBar';
+import { levelOf } from '../progress/xp';
+import { suggest } from '../progress/insights';
+import { todayKey } from '../puzzles/data';
+import { shownStreak, todayXp, useProgress } from '../store/progress';
+import { usePuzzles } from '../store/puzzles';
+import { Quick } from './Quick';
+import { unitTitle, usePractice } from './Profile';
 
 export function Home() {
-  const go = useNav((s) => s.go);
+  const open = useNav((s) => s.open);
+  const [quick, setQuick] = useState(false);
+  const p = useProgress();
+  const daily = usePuzzles((s) => s.daily);
+  const { practice, firstUnfinished } = usePractice();
+  if (quick) return <Quick onExit={() => setQuick(false)} />;
+
+  const lv = levelOf(p.xp);
+  const today = todayXp(p);
+  const next = suggest({ dailyDone: daily?.day === todayKey(), gamesPlayed: p.games.length, practice, firstUnfinished, unitTitle });
   return (
     <div className="pad">
       <h1>Chess Coach</h1>
-      <CoachBubble>Hi! I'm Professor Hoot. Play a bot and I'll tell you what each move means. Tap <b>Hint</b> or <b>Why?</b> any time.</CoachBubble>
-      <button className="cta" onClick={() => go('learn')}>Continue learning</button>
-      <button className="cta alt" onClick={() => go('puzzles')}>Solve puzzles</button>
-      <button className="cta alt" onClick={() => go('play')}>Play a bot</button>
-      <button className="cta alt" onClick={() => go('watch')}>Watch openings &amp; classic games</button>
-      <h2>Coming soon</h2>
-      <ul className="soon">
-        <li>Progress &amp; Quick mode <span>phase 5</span></li>
-      </ul>
+      <div className="card">
+        <div className="row-between">
+          <span><b>Level {lv.level}</b> · {p.xp} XP</span>
+          <span>🔥 {shownStreak(p)} day{shownStreak(p) === 1 ? '' : 's'}</span>
+        </div>
+        <div className="bar"><i style={{ width: `${Math.min(100, (100 * today) / p.goal)}%` }} /></div>
+        <div className="muted small">Daily goal: {Math.min(today, p.goal)}/{p.goal} XP {today >= p.goal ? '✓ done!' : ''}</div>
+      </div>
+      <button className="cta" onClick={() => setQuick(true)}>⏱ I have 2 minutes</button>
+      <CoachBubble>
+        <b className="bt">Best next step: {next.title}</b>
+        <p>{next.sub}</p>
+      </CoachBubble>
+      <button className="cta alt" onClick={() => open(next.go.tab, { theme: next.go.theme, unit: next.go.unit })}>Go: {next.title}</button>
+      <h2>Or pick something</h2>
+      <button className="cta alt" onClick={() => open('learn')}>Continue learning</button>
+      <button className="cta alt" onClick={() => open('puzzles')}>Solve puzzles</button>
+      <button className="cta alt" onClick={() => open('play')}>Play a bot</button>
+      <button className="cta alt" onClick={() => open('watch')}>Watch openings &amp; classic games</button>
     </div>
   );
 }

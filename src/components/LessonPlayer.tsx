@@ -8,7 +8,7 @@ import type { Puzzle } from '../puzzles/types';
 const toPuzzle = (unitId: string, i: number, s: MoveStep): Puzzle => ({ id: `${unitId}-${i}`, fen: s.fen, last: '', solution: s.line, rating: 0, themes: [] });
 
 /** Walks through a unit: explain → show on board → player makes the move → feedback. */
-export function LessonPlayer({ unit, onExit, onFinish }: { unit: Unit; onExit: () => void; onFinish: () => void }) {
+export function LessonPlayer({ unit, onExit, onFinish, finishLabel = 'Finish unit 🎉' }: { unit: Unit; onExit: () => void; onFinish: () => void; finishLabel?: string }) {
   const [i, setI] = useState(0);
   const step = unit.steps[i];
   const last = i === unit.steps.length - 1;
@@ -26,7 +26,7 @@ export function LessonPlayer({ unit, onExit, onFinish }: { unit: Unit; onExit: (
         <span className="muted">{i + 1}/{unit.steps.length}</span>
       </div>
       {step.kind === 'info' ? (
-        <Info key={i} step={step} onNext={next} last={last} />
+        <Info key={i} step={step} onNext={next} last={last} finishLabel={finishLabel} />
       ) : (
         <PuzzleSolver
           key={i}
@@ -34,14 +34,14 @@ export function LessonPlayer({ unit, onExit, onFinish }: { unit: Unit; onExit: (
           lesson={{ prompt: step.prompt, why: step.why, miss: step.miss }}
           onDone={() => undefined}
           onNext={next}
-          nextLabel={last ? 'Finish unit 🎉' : 'Continue'}
+          nextLabel={last ? finishLabel : 'Continue'}
         />
       )}
     </div>
   );
 }
 
-function Info({ step, onNext, last }: { step: InfoStep; onNext: () => void; last: boolean }) {
+function Info({ step, onNext, last, finishLabel }: { step: InfoStep; onNext: () => void; last: boolean; finishLabel: string }) {
   const highlights = useMemo(() => Object.fromEntries((step.squares ?? []).map((s) => [s, 'rgba(255,170,0,0.5)'])), [step]);
   const arrows = (step.arrows ?? []).map(([from, to]) => ({ from, to }));
   return (
@@ -56,7 +56,7 @@ function Info({ step, onNext, last }: { step: InfoStep; onNext: () => void; last
         </div>
       )}
       <div className="actions">
-        <button className="primary" onClick={onNext}>{last ? 'Finish unit 🎉' : 'Got it'}</button>
+        <button className="primary" onClick={onNext}>{last ? finishLabel : 'Got it'}</button>
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { get, set } from 'idb-keyval';
+import { useProgress } from './progress';
 
 interface LearnState {
   loaded: boolean;
@@ -16,6 +17,7 @@ export const useLearn = create<LearnState>((setState, getState) => ({
     if (getState().completed.includes(id)) return;
     setState({ completed: [...getState().completed, id] });
     void set(KEY, { completed: getState().completed });
+    useProgress.getState().onLesson();
   },
 }));
 
