@@ -90,5 +90,16 @@ describe('learn units', () => {
     expect(all).not.toContain('the e4 pawn is protected');
     expect(all).not.toContain('wins a queen for a knight');
   });
-});
 
+  it('audit Medium content fixes stay fixed', () => {
+    const all = JSON.stringify(UNITS);
+    expect(all).not.toContain('Almost every piece is developed');
+    expect(all).not.toContain('or retreat.'); // one list: capture, move away, defend, block, counter-attack
+    const rules = UNITS.flatMap((u) => u.steps).filter((s) => s.kind === 'info' && s.rule?.startsWith('If a piece is attacked'));
+    expect(rules.length).toBeGreaterThan(1);
+    for (const r of rules) expect(r.kind === 'info' && r.rule).toBe('If a piece is attacked, consider: capture, move away, defend, block, counter-attack.');
+    // Scholar's mate: White still has both knights (the g1 knight never moved)
+    const scholar = UNITS.find((u) => u.id === 'weak-f7')!.steps.find((s) => s.kind === 'move' && s.line[0] === 'h5f7') as MoveStep;
+    expect(new Chess(scholar.fen).get('g1')).toEqual({ type: 'n', color: 'w' });
+  });
+});

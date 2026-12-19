@@ -5,7 +5,7 @@ import { LessonPlayer } from '../components/LessonPlayer';
 import { RegionArt } from '../components/RegionArt';
 import { Openings } from './Openings';
 import { UNITS } from '../learn/units';
-import { REGIONS, regionOf } from '../learn/world';
+import { REGIONS, regionUnlockedBy } from '../learn/world';
 import { useLearn } from '../store/learn';
 import { useNav } from '../components/TabBar';
 import { useProgress } from '../store/progress';
@@ -32,11 +32,12 @@ export function Learn() {
     if (!unit) return;
     const before = useProgress.getState();
     const streak0 = liveStreak(before.streak, dayKey());
+    const doneBefore = useLearn.getState().completed;
     complete(unit.id, stars); // may queue a level-up screen
     const after = useProgress.getState();
     const done = useLearn.getState().completed;
     const nextUnit = UNITS.find((u) => !done.includes(u.id));
-    const newRegion = nextUnit && regionOf(nextUnit.id)?.id !== regionOf(unit.id)?.id ? regionOf(nextUnit.id) : null;
+    const newRegion = regionUnlockedBy(UNITS.map((u) => u.id), doneBefore, done);
     useCelebrate.getState().show(
       {
         kind: 'unit',

@@ -14,6 +14,8 @@ export interface WhyInput {
   bestLine: Line;
   lastMoveUci?: string; // opponent's last move, if any
   fenBeforeLast?: string;
+  /** Engine line for the same position with the OPPONENT to move again (a "null move"): what they threaten. */
+  threatLine?: Line;
 }
 export interface HintSteps {
   idea: string; // stage 1: which piece / what idea

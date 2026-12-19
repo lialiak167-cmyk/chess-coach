@@ -1,4 +1,6 @@
+import { useRef, useState } from 'react';
 import { Coach } from '../components/Coach';
+import { exportProgress, importProgress, useBackup } from '../store/backup';
 import { levelOf } from '../progress/xp';
 import { BOARDS, OUTFIT, SLOTS, SLOT_LABEL, type Slot } from '../rewards/items';
 import { play } from '../sound/sfx';
@@ -12,6 +14,8 @@ export function Settings() {
 
   return (
     <>
+      <Backup />
+
       <h2>Sound</h2>
       <label className="toggle card">
         <input type="checkbox" checked={s.sound} onChange={(e) => { s.update({ sound: e.target.checked }); if (e.target.checked) setTimeout(() => play('good'), 50); }} />
@@ -50,6 +54,69 @@ export function Settings() {
           </div>
         </div>
       ))}
+    </>
+  );
+}
+
+/** Export / Import progress as a file (Safari can clear website storage; a backup file is the safety net). */
+function Backup() {
+  const { last, persisted } = useBackup();
+  const [msg, setMsg] = useState('');
+  const [confirm, setConfirm] = useState<string | null>(null); // file text waiting for "Replace"
+  const input = useRef<HTMLInputElement>(null);
+  const days = last ? Math.floor((Date.now() - Date.parse(last)) / 86400000) : null;
+
+  const doExport = async () => {
+    setMsg('');
+    try {
+      const how = await exportProgress();
+      setMsg(how === 'cancelled' ? 'Backup cancelled.' : how === 'shared' ? 'Backup ready. Choose “Save to Files” to keep it.' : 'Backup file downloaded.');
+    } catch {
+      setMsg('Could not create the backup. Please try again.');
+    }
+  };
+  const onFile = async (f: File | undefined) => {
+    if (!f) return;
+    setMsg('');
+    setConfirm(await f.text());
+    if (input.current) input.current.value = '';
+  };
+  const doImport = async () => {
+    if (confirm === null) return;
+    try {
+      await importProgress(confirm); // reloads the app
+    } catch (e) {
+      setConfirm(null);
+      setMsg((e as Error).message);
+    }
+  };
+
+  return (
+    <>
+      <h2>Backup</h2>
+      <div className="card backup">
+        <p>
+          Your progress lives only on this phone. Save a backup file once a week, and you can bring everything back if the
+          browser clears its storage or you get a new phone.
+        </p>
+        <p className="muted small">
+          {last ? `Last backup: ${days === 0 ? 'today' : days === 1 ? 'yesterday' : `${days} days ago`}.` : 'No backup yet.'}
+          {persisted === false ? ' Storage is not protected: Safari may clear it if you do not open the app for a while.' : persisted ? ' Storage is protected.' : ''}
+        </p>
+        <button className="cta" onClick={doExport}>💾 Export progress</button>
+        <button className="cta alt" onClick={() => input.current?.click()}>📂 Import progress</button>
+        <input ref={input} type="file" accept="application/json,.json" hidden onChange={(e) => void onFile(e.target.files?.[0])} />
+        {confirm !== null && (
+          <div className="confirm">
+            <p><b>Replace your current progress with this backup?</b> This cannot be undone.</p>
+            <div className="row">
+              <button className="mini" onClick={doImport}>Replace</button>
+              <button className="mini ghost" onClick={() => setConfirm(null)}>Cancel</button>
+            </div>
+          </div>
+        )}
+        {msg && <p className="small" role="status">{msg}</p>}
+      </div>
     </>
   );
 }

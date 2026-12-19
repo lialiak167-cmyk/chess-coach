@@ -65,11 +65,11 @@ export function PuzzleSolver({ puzzle, rush, lesson, onDone, onNext, nextLabel =
     }
   };
 
-  const onMove = (from: string, to: string): boolean => {
+  const onMove = (from: string, to: string, promotion?: string): boolean => {
     if (busy || status !== 'play') return false;
     let uci: string;
     try {
-      uci = toUci(chess.current.fen(), from, to);
+      uci = toUci(chess.current.fen(), from, to, promotion);
       new Chess(chess.current.fen()).move({ from, to, promotion: uci[4] });
     } catch {
       return false;

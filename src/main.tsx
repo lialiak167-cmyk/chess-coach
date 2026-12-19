@@ -2,10 +2,12 @@ import { createRoot } from 'react-dom/client';
 import { registerSW } from 'virtual:pwa-register';
 import { App } from './App';
 import { useUpdate } from './components/UpdateBanner';
+import { initBackup } from './store/backup';
 import './design/tokens.css';
 import './styles.css';
 
 createRoot(document.getElementById('root')!).render(<App />);
+void initBackup(); // backup reminder status + ask the browser to keep our storage (navigator.storage.persist)
 
 // PWA auto-update: when a new version is deployed the service worker waits; we show a banner and
 // reload on tap. An installed iPhone app is rarely restarted, so also look for updates hourly and on resume.

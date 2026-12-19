@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { UNITS } from '../learn/units';
-import { REGIONS, regionOf } from '../learn/world';
+import { REGIONS, regionOf, regionUnlockedBy } from '../learn/world';
 import { BADGES, starsFor, levelOf } from '../progress/xp';
 import { MEDALS } from '../progress/medals';
 import { BOARDS, OUTFIT, SLOTS, boardOk, outfitOk, unlockedAt } from './items';
@@ -12,6 +12,15 @@ describe('world map', () => {
   it('finds the region of a unit', () => {
     expect(regionOf('forks')?.id).toBe('village');
     expect(regionOf('nope')).toBeUndefined();
+  });
+  it('announces a new region only when this completion unlocked it (AUDIT)', () => {
+    const order = UNITS.map((u) => u.id);
+    const forest = ['values', 'cct'];
+    expect(regionUnlockedBy(order, forest, [...forest, 'hanging'])?.id).toBe('village');
+    expect(regionUnlockedBy(order, ['values'], forest)).toBeNull(); // still in the forest
+    // replaying a finished forest unit while the village is already open: nothing new
+    const more = [...forest, 'hanging', 'mates'];
+    expect(regionUnlockedBy(order, more, more)).toBeNull();
   });
 });
 
