@@ -84,3 +84,8 @@
 - **Backup:** Profile → Settings → Backup exports all saved stores as one JSON file (`chess-coach-backup-YYYY-MM-DD.json`; the iPhone share sheet with "Save to Files" when available, otherwise a download) and imports one (validated, asks before replacing, then reloads). Home shows a "weekly backup" card when the last export is 7+ days old, or when there is no backup yet and 50+ XP; "Later" hides it for a day. `navigator.storage.persist()` is requested at start-up and its result shown in Settings.
 - **Region celebration:** "New region unlocked" only when this completion opened the region's first unit (`regionUnlockedBy`).
 - **verify-lessons** now also checks every scripted opponent reply (≤ 150 cp worse than the best defence; intended trap blunders are allow-listed with a reason). It found the fork lesson's `…Kf8`: after the best defence `…Kd7` and `Nxb7 Ke6` Black wins the e5 pawn and K+N vs K is a draw, so the lesson got a white f4 pawn (Stockfish +7 after any reply).
+
+## iPhone PWA tab bar gap
+- index.html/manifest already correct (apple-mobile-web-app-capable=yes, status-bar-style=black-translucent, viewport-fit=cover, display=standalone); no max-height/margin on html/body/#root.
+- Best guess: `100dvh` is shorter than the screen in the iOS home-screen app. body is now `position: fixed; inset: 0`, #root/.app fill it with 100%.
+- Hidden debug panel (Settings → tap the version line 5 times) shows viewport/safe-area/display-mode values to confirm. Remove once resolved.
