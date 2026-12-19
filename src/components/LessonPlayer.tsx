@@ -1,18 +1,20 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Board } from './Board';
 import { CoachBubble } from './CoachBubble';
 import { PuzzleSolver } from './PuzzleSolver';
 import type { InfoStep, MoveStep, Unit } from '../learn/units';
+import { starsFor } from '../progress/xp';
 import type { Puzzle } from '../puzzles/types';
 
 const toPuzzle = (unitId: string, i: number, s: MoveStep): Puzzle => ({ id: `${unitId}-${i}`, fen: s.fen, last: '', solution: s.line, rating: 0, themes: [] });
 
 /** Walks through a unit: explain → show on board → player makes the move → feedback. */
-export function LessonPlayer({ unit, onExit, onFinish, finishLabel = 'Finish unit 🎉' }: { unit: Unit; onExit: () => void; onFinish: () => void; finishLabel?: string }) {
+export function LessonPlayer({ unit, onExit, onFinish, finishLabel = 'Finish unit 🎉' }: { unit: Unit; onExit: () => void; onFinish: (stars: 1 | 2 | 3) => void; finishLabel?: string }) {
   const [i, setI] = useState(0);
   const step = unit.steps[i];
   const last = i === unit.steps.length - 1;
-  const next = () => (last ? onFinish() : setI(i + 1));
+  const scores = useRef<Record<number, number>>({}); // move-step score: 1 clean, 0.5 hints, 0 mistakes
+  const next = () => (last ? onFinish(starsFor(Object.values(scores.current))) : setI(i + 1));
 
   return (
     <div className="lesson">
@@ -32,7 +34,9 @@ export function LessonPlayer({ unit, onExit, onFinish, finishLabel = 'Finish uni
           key={i}
           puzzle={toPuzzle(unit.id, i, step)}
           lesson={{ prompt: step.prompt, why: step.why, miss: step.miss }}
-          onDone={() => undefined}
+          onDone={(r) => {
+            scores.current[i] = r.score;
+          }}
           onNext={next}
           nextLabel={last ? finishLabel : 'Continue'}
         />

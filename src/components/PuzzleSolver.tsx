@@ -7,6 +7,8 @@ import { coachProvider as coach } from '../coach/ruleBased';
 import type { HintSteps } from '../coach/types';
 import { applyUci, judge, toUci } from '../puzzles/judge';
 import { themeLabel, type Puzzle } from '../puzzles/types';
+import { useCelebrate } from '../store/celebrate';
+import { play } from '../sound/sfx';
 
 export interface PuzzleResult { score: number; failed: boolean }
 interface Say { tone: 'info' | 'good' | 'warn' | 'bad'; text: string[]; retry?: boolean; mood?: Mood }
@@ -75,6 +77,7 @@ export function PuzzleSolver({ puzzle, rush, lesson, onDone, onNext, nextLabel =
     const verdict = judge(chess.current.fen(), remaining, uci);
     if (verdict === 'wrong') {
       setWrong(true);
+      if (!rush) play('wrong');
       if (rush) {
         finish(0, true);
         return false;
@@ -92,6 +95,10 @@ export function PuzzleSolver({ puzzle, rush, lesson, onDone, onNext, nextLabel =
       setStatus('solved');
       setIdx(puzzle.solution.length);
       const score = wrong ? 0 : hintStage > 0 ? 0.5 : 1;
+      if (!rush && score > 0) {
+        useCelebrate.getState().burst(lesson ? 'stars' : 'confetti');
+        play('solved');
+      }
       if (!rush)
         setSay({
           tone: 'good',

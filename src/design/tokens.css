@@ -50,6 +50,32 @@
   --owl-pupil: #1c1209;
   --owl-blush: #ff8f7a;
 
+  /* ---- world map: regions, stones, scenery ---- */
+  --reg-forest: #14472a;   --reg-forest-hi: #2c8a4c;
+  --reg-village: #2d4a3a;  --reg-village-hi: #6aa37a;
+  --reg-mountains: #25403f; --reg-mountains-hi: #7aa6a8;
+  --reg-castle: #33392e;   --reg-castle-hi: #a3a78a;
+  --stone: #cfc7ae;        /* path stones */
+  --stone-hi: #efe9d3;
+  --stone-edge: #8e8769;
+  --stone-ink: #4b4533;
+  --art-tree: #2f8f4e;  --art-tree-dark: #1f6a38;  --art-trunk: #7a4e2b;
+  --art-wall: #e7d9b4;  --art-roof: #c4553d;       --art-rock: #6e8c8e;  --art-rock-dark: #4f6a6c;
+  --art-snow: #f4f8f6;  --art-towerstone: #b9b59c; --art-flag: #ff6b5e;  --art-window: #ffd96b;
+  --lock-shade: rgba(5, 18, 11, .55);
+
+  /* ---- celebration & medals ---- */
+  --confetti-1: #ffc83d; --confetti-2: #58c45a; --confetti-3: #6fc3ff; --confetti-4: #ff6b5e; --confetti-5: #f5e6bd;
+  --flame-1: #ff7a2f; --flame-2: #ffb52e; --flame-3: #fff0a8;
+  --overlay: rgba(4, 16, 10, .95);
+  --medal-bronze: #d58a4a; --medal-bronze-dark: #8f5326;
+  --medal-silver: #d5dde3; --medal-silver-dark: #7d8b95;
+  --medal-gold: #ffc83d;   --medal-gold-dark: #c98a0c;
+
+  /* ---- owl outfit colours ---- */
+  --gear-dark: #2a2038;  --gear-purple: #6b4fb3; --gear-purple-hi: #9a7fe0;
+  --gear-red: #d9423a;   --gear-red-dark: #9c2a24; --gear-pink: #ff8fb3; --gear-glass: rgba(150, 215, 255, .35);
+
   /* ---- radii ---- */
   --r-sm: 10px;
   --r-md: 16px;
@@ -82,3 +108,11 @@
   /* ---- motion ---- */
   --ease: cubic-bezier(0.3, 1.4, 0.5, 1);
 }
+
+/* ---- board colour themes (earned with levels; ids match src/rewards/items.ts). The default is in :root above. ---- */
+[data-board='walnut']   { --board-light: #ecd9b4; --board-dark: #a9763f; --board-frame: #2a170b; }
+[data-board='ocean']    { --board-light: #e4f1f8; --board-dark: #4f8fb8; --board-frame: #0b2236; }
+[data-board='rose']     { --board-light: #fbe7ea; --board-dark: #d1778c; --board-frame: #3a1220; }
+[data-board='slate']    { --board-light: #dfe3e6; --board-dark: #6b7b88; --board-frame: #151c22; }
+[data-board='midnight'] { --board-light: #8c93c9; --board-dark: #3a3f7a; --board-frame: #0d0f24; }
+[data-board='gold']     { --board-light: #fff1c4; --board-dark: #d19a2a; --board-frame: #3a2706; }

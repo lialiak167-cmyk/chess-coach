@@ -65,3 +65,10 @@ export const BADGES: Badge[] = [
   { id: 'xp-1000', title: '1000 XP', icon: '⭐', text: 'Earn 1000 XP.', got: (c) => c.xp >= 1000 },
 ];
 export const newBadges = (c: Counters, have: string[]) => BADGES.filter((b) => !have.includes(b.id) && b.got(c));
+
+/** Stars (1–3) for a finished unit from its move-step scores (1 clean, 0.5 with hints, 0 with mistakes / solution). */
+export function starsFor(scores: number[]): 1 | 2 | 3 {
+  if (!scores.length) return 3;
+  const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
+  return avg >= 0.85 ? 3 : avg >= 0.5 ? 2 : 1;
+}
