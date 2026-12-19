@@ -2,9 +2,11 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html { background: var(--bg-deep); }
 html, body { height: 100%; margin: 0; padding: 0; }
-/* Pin the app to the real screen edges. In the iPhone home-screen app 100dvh can come out shorter than the screen
-   (black-translucent status bar + viewport-fit=cover), which left a gap under the tab bar. */
-body { position: fixed; inset: 0; width: 100%; overflow: hidden; }
+/* Pin the app to the real screen edges. In the iPhone home-screen app the layout viewport (100%, 100dvh, fixed bottom:0)
+   can come out shorter than the screen, which left a gap under the tab bar. --app-h is set from JS (layout/viewport.ts):
+   the full screen height in standalone mode, innerHeight in a browser. No `bottom: 0` here: that would tie us to the
+   short viewport again. */
+body { position: fixed; top: 0; left: 0; right: 0; height: var(--app-h, 100%); width: 100%; overflow: hidden; }
 #root { position: absolute; inset: 0; margin: 0; }
 body { background: var(--bg-deep); color: var(--text); font: var(--fs-body)/1.4 var(--font); overscroll-behavior: none; -webkit-font-smoothing: antialiased; }
 .app { display: flex; flex-direction: column; height: 100%; max-width: var(--content-max); margin: 0 auto; background: var(--bg); position: relative; }
@@ -46,7 +48,8 @@ button { font: inherit; color: var(--text); border: 0; cursor: pointer; touch-ac
 .link { background: none; color: var(--muted); text-decoration: underline; min-height: 44px; }
 
 /* ---------- tab bar ---------- */
-.tabbar { position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); width: 100%; max-width: var(--content-max); z-index: 40; display: flex; gap: 2px; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: var(--bg-deep); border-top: 2px solid var(--line); }
+/* absolute inside .app (which is --app-h tall), not fixed: fixed bottom:0 follows the possibly-short layout viewport */
+.tabbar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; gap: 2px; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: var(--bg-deep); border-top: 2px solid var(--line); }
 .tabbar button { flex: 1; background: none; min-height: var(--tabbar-h); border-radius: var(--r-md); color: var(--muted); font-size: 11px; font-weight: var(--fw-bold); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; transition: color .15s, background .15s, transform .15s var(--ease); }
 .tabbar .ico { display: grid; place-items: center; width: 40px; height: 28px; border-radius: var(--r-pill); transition: background .15s; }
 .tabbar button.active { color: var(--gold); }

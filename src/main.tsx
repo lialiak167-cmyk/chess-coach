@@ -3,9 +3,11 @@ import { registerSW } from 'virtual:pwa-register';
 import { App } from './App';
 import { useUpdate } from './components/UpdateBanner';
 import { initBackup } from './store/backup';
+import { initAppHeight } from './layout/viewport';
 import './design/tokens.css';
 import './styles.css';
 
+initAppHeight(); // full-screen height in the iPhone home-screen app (tab bar gap fix)
 createRoot(document.getElementById('root')!).render(<App />);
 void initBackup(); // backup reminder status + ask the browser to keep our storage (navigator.storage.persist)
 

@@ -61,7 +61,7 @@ export function Settings() {
         </div>
       ))}
 
-      <p className="muted small version" onClick={tapVersion}>Chess Coach v{__APP_VERSION__}</p>
+      <p className="muted small version" onClick={tapVersion}>Chess Coach v{__APP_VERSION__} · {__BUILD_ID__}</p>
       {debug && <DebugPanel onClose={() => setDebug(false)} />}
     </>
   );
