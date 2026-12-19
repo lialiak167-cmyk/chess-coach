@@ -6,7 +6,7 @@ production build at 390×844 (Playwright, iPhone-size touch viewport) like a beg
 the Opera Game replay with "?", Quick mode (5 puzzles + mini-lesson), Profile Stats/Collection/Settings, and the PWA update
 banner (new service worker → banner → tap → reload). Suspicious chess claims were checked with Stockfish 19 (depth 18–20).
 
-Status: ✅ fixed in this PR (Critical + High) · ☐ open (to-do list).
+Status: ✅ fixed (Critical + High in the first PR, Medium in the second) · ☐ open (to-do list).
 
 ## Critical
 
@@ -82,32 +82,34 @@ Status: ✅ fixed in this PR (Critical + High) · ☐ open (to-do list).
 - **Fix:** until 4 Learn units are done, Home suggests the next lesson first; daily puzzle pool is now 400–900. Test in
   `progress.test.ts`.
 
-## Medium (to-do)
+## Medium (fixed in the second pass)
 
-- ☐ **Missing detectors from the spec:** pins, skewers, removing the defender, back-rank weakness, trapped piece, king safety are
-  still not detected, so "Why?" falls back to "improves your position" for those puzzle themes (e.g. `Rxe5` in a pin puzzle is
-  only "wins the queen for free"). Add detectors + sentences, test on themed Lichess puzzles.
-- ☐ **Hint 1 for quiet moves is weak/misleading:** "The opponent has a piece that is not defended. Use your pawn." when the best
-  move is a quiet pawn move unrelated to that piece (e.g. puzzle 4n6gQ). Only say it if the best move attacks/captures it.
-- ☐ **`whyOpponent` threat detection** only sees checks, captures, hanging pieces and mate-in-1. It misses attacks on defended
-  but more valuable pieces, forks next move, and discovered threats. Use the engine reply (`afterLine.pv[0]`) to name the threat.
-- ☐ **Scholar's mate lesson FEN** (`weak-f7` #2) has no white g1 knight (`RNB1K2R`); should be `RNB1K1NR`.
-- ☐ **Inaccuracy in Opening principles #5:** "Almost every piece is developed" while White's b1 knight and c1 bishop are at home.
-- ☐ **Retreat unit wording:** the five answers list "move it away (retreat)" and the rule says "move … or retreat" (same thing)
-  and drops "capture the attacker". Use one list everywhere: capture, move away, defend, block, counter-attack.
-- ☐ **One unsolvable puzzle:** `DuYAe` needs `f8=N`; the UI always promotes to a queen. Drop under-promotion puzzles in
-  `build-puzzles.mjs` (or add a promotion picker) and add a test.
-- ☐ **Promotion always to a queen** in Play (stalemate traps in K+Q endings, knight-promotion tactics).
-- ☐ **Celebration after replaying a finished unit** says "New region unlocked: …" again (the next unfinished unit is in another
-  region). Only show it when the region was actually unlocked by this completion.
-- ☐ **Storage on iPhone:** call `navigator.storage.persist()` once; Safari can evict IndexedDB of sites not used for 7 days (less of
-  a risk for the home-screen app, but progress is the whole motivation system). Add a JSON export/import in Settings as backup.
-- ☐ **`verify-lessons.mjs` only checks the player's moves.** Scripted opponent replies are never checked (that is how H2 slipped
-  through). Warn when a reply is > 150 cp worse than the best defence, with an allow-list for intended trap blunders.
-- ☐ **Stores can save before they load:** `progress`, `learn`, `puzzles` write state built on defaults if an action fires before
-  `get()` resolves, and the later load then overwrites in-memory changes. Gate actions on `loaded` or merge on load.
-- ☐ **Inaccuracies are not paused in Coach mode** and the inaccuracy critique says what was better, never what was wrong with the
-  move (e.g. `f3` "weakens your king"). Add a short "what it does wrong" sentence where a detector applies.
+- ✅ **Missing detectors from the spec:** added pins, skewers, removing the defender, back-rank weakness/mate, trapped piece,
+  "the defender is pinned", attacking a pinned piece and king safety (`src/coach/detectors.ts`), with sentences in
+  `describeMove`, hints and the opponent/critique texts, and in Watch's `explainPly`. Measured on the 5,000 Lichess puzzles:
+  a detector fires on a player move in 228/387 `pin`, 295/302 `skewer`, 322/322 `backRankMate`, 192/202 `trappedPiece` and
+  160/195 `capturingDefender` puzzles. Tests: `src/coach/tactics.test.ts`; fixture moves verified with Stockfish 19 (depth 16) by
+  `scripts/verify-detectors.mjs` (14/14). "Attacked by cheaper piece" now reads "by a cheaper piece" (was a Low item).
+- ✅ **Hint 1 for quiet moves:** the "piece that is not defended" hint is only given when the best move captures or attacks that
+  piece; 4n6gQ now says "Your pawn on a4 is a passed pawn … Can it run to the last rank?". Test in `tactics.test.ts`.
+- ✅ **`whyOpponent` threat detection:** Play asks the engine what the bot would play if it could move again (`threatLine`) and names
+  that threat when ignoring it costs ≥ 150 cp; otherwise a static scan (`threatOf`) finds mate-in-1, winning captures by static
+  exchange (attacks on defended but bigger pieces), forks and skewers. Pins, skewers, discovered attacks and trapped pieces
+  created by the opponent's move are named, and a back rank without an escape square is pointed out.
+- ✅ **Scholar's mate lesson FEN** now `RNB1K1NR` (test).
+- ✅ **Opening principles #5** prompt no longer claims almost every piece is developed.
+- ✅ **Retreat unit wording:** one list everywhere: capture, move away, defend, block, counter-attack (test).
+- ✅ **Unsolvable puzzle `DuYAe`:** kept; the board now has a promotion picker, `f8=N#` solves it and `f8=Q` is judged wrong (tests).
+- ✅ **Promotion always to a queen:** Queen/Rook/Bishop/Knight picker in Play, puzzles, lessons and drills (`Board.tsx`).
+- ✅ **"New region unlocked" after a replay:** only shown when this completion opened the region (`regionUnlockedBy`, test).
+- ✅ **Storage on iPhone:** `navigator.storage.persist()` at start-up; Profile → Settings → Backup exports/imports all progress as a
+  JSON file (share sheet "Save to Files" on iPhone); Home shows a weekly backup reminder (tests for the file format and reminder).
+- ✅ **`verify-lessons.mjs` checks opponent replies** (≤ 150 cp worse than the best defence; allow-list for the Legal's mate trap).
+  It found one more case: fork lesson #2 was a draw after `…Kd7 Nxb7 Ke6` (K+N vs K); fixed with a white f4 pawn.
+- ✅ **Stores could save before they load:** every store action now waits for the saved state (`store/hydrate.ts`, test).
+- ✅ **Inaccuracies in Coach mode** now pause the game, and the critique says what the move does wrong when no tactic explains it
+  (king-shelter pawn moves like `f3`/`g4`, giving up castling, early queen, knight on the rim, edge-pawn moves), or that it
+  ignores the opponent's threat.
 
 ## Low (to-do)
 
@@ -125,7 +127,7 @@ Status: ✅ fixed in this PR (Critical + High) · ☐ open (to-do list).
   iPhone, but `React.lazy` for Watch/Profile and depth 10 for the critique would cut first load and battery use. The service
   worker precaches 3.6 MB (wasm + 700 KB puzzles) on first visit — acceptable for an installed PWA.
 - ☐ Puzzle header: "White to move" wraps to two lines when the solved puzzle lists 3 long theme names; XP/badge toasts cover the action buttons for 3 s.
-- ☐ Hanging-piece reason reads "is attacked by cheaper piece" (missing "a").
+- ✅ Hanging-piece reason reads "is attacked by cheaper piece" (missing "a"). Fixed with the Medium pass.
 
 ## What is good
 - Content is mostly sound: 39/39 lesson move steps and 231/231 book moves pass Stockfish; legality tests cover every line.

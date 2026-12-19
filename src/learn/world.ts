@@ -9,3 +9,21 @@ export const REGIONS: Region[] = [
 ];
 
 export const regionOf = (unitId: string) => REGIONS.find((r) => r.units.includes(unitId));
+
+/**
+ * The region that finishing a unit has just unlocked, if any. Units unlock in order (a unit is open when every unit
+ * before it is done), so a region is newly open only if its first unit was locked before this completion and is open
+ * now. Replaying a finished unit unlocks nothing (AUDIT: it used to announce "New region unlocked" again).
+ */
+export function regionUnlockedBy(order: string[], doneBefore: string[], doneAfter: string[]): Region | null {
+  const firstOpen = (done: string[]) => {
+    const i = order.findIndex((id) => !done.includes(id));
+    return i < 0 ? order.length : i;
+  };
+  const before = firstOpen(doneBefore), after = firstOpen(doneAfter);
+  for (const r of REGIONS) {
+    const start = order.indexOf(r.units[0]);
+    if (start > before && start <= after) return r;
+  }
+  return null;
+}

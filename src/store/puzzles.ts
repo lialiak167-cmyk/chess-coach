@@ -1,5 +1,6 @@
 import { create } from 'zustand';
-import { get, set } from 'idb-keyval';
+import { set } from 'idb-keyval';
+import { hydrate } from './hydrate';
 import { useProgress } from './progress';
 import { START, updateRating, type Rating } from '../puzzles/rating';
 
@@ -32,7 +33,7 @@ export const usePuzzles = create<PuzzleState>((setState, getState) => ({
   themeStats: {},
   daily: null,
   rushBest: 0,
-  record: ({ id, rating, themes, score, rated }) => {
+  record: ({ id, rating, themes, score, rated }) => gate.after(() => {
     const s = getState();
     const themeStats = { ...s.themeStats };
     for (const t of themes) {
@@ -48,18 +49,18 @@ export const usePuzzles = create<PuzzleState>((setState, getState) => ({
     setState(next);
     persist(getState());
     useProgress.getState().onPuzzle({ score, rated, rating: getState().rating.rating });
-  },
-  setDaily: (day, ok) => {
+  }),
+  setDaily: (day, ok) => gate.after(() => {
     setState({ daily: { day, ok } });
     persist(getState());
-  },
-  setRushBest: (n) => {
+  }),
+  setRushBest: (n) => gate.after(() => {
     if (n > getState().rushBest) {
       setState({ rushBest: n });
       persist(getState());
       useProgress.getState().onRush(n);
     }
-  },
+  }),
 }));
 
-void get(KEY).then((saved) => usePuzzles.setState({ ...(saved ?? {}), loaded: true }));
+const gate = hydrate(usePuzzles, KEY);

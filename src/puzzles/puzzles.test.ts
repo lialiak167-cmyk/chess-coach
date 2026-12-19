@@ -70,3 +70,19 @@ describe('selection', () => {
     expect(p?.themes).toContain('fork');
   });
 });
+
+describe('under-promotion (AUDIT: DuYAe was unsolvable)', () => {
+  const p = puzzles.find((x) => x.id === 'DuYAe');
+  it('the knight promotion solves it, the queen promotion does not', () => {
+    expect(p).toBeDefined();
+    expect(toUci(p!.fen, 'f7', 'f8', 'n')).toBe('f7f8n');
+    expect(judge(p!.fen, p!.solution, toUci(p!.fen, 'f7', 'f8', 'n'))).toBe('solved');
+    expect(judge(p!.fen, p!.solution, toUci(p!.fen, 'f7', 'f8'))).toBe('wrong'); // default queen
+  });
+  it('every promotion in a solution can be entered with the picker (q/r/b/n)', () => {
+    for (const x of puzzles)
+      x.solution.forEach((m, i) => {
+        if (i % 2 === 0 && m.length === 5) expect('qrbn', x.id).toContain(m[4]);
+      });
+  });
+});

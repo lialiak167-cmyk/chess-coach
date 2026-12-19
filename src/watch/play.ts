@@ -40,7 +40,7 @@ export function explainPly(ply: Ply): string {
   const f = moveFacts(ply.fenBefore, ply.uci);
   if (!f) return 'A normal move.';
   const bits: string[] = [];
-  if (f.mate) return 'Checkmate! The king is attacked and has no escape.';
+  if (f.mate) return f.backRankMate ? 'Back-rank mate! The king is stuck behind its own pawns and is checked along the back rank.' : 'Checkmate! The king is attacked and has no escape.';
   if (f.castle) bits.push('Castling: the king goes to safety and a rook enters the game.');
   else if (f.promotion) bits.push(`The pawn promotes to a ${NAME[f.promotion]}.`);
   else if (f.captured) bits.push(`The ${NAME[f.piece]} captures a ${NAME[f.captured]}.`);
@@ -48,6 +48,9 @@ export function explainPly(ply: Ply): string {
   else if (f.develops) bits.push(`The ${NAME[f.piece]} comes out to an active square: development.`);
   else bits.push(`The ${NAME[f.piece]} moves to ${f.to}, improving its position.`);
   if (f.fork.length) bits.push('It attacks two pieces at once (a fork).');
+  else if (f.lineTactic?.kind === 'pin') bits.push(`It pins the ${NAME[f.lineTactic.frontPiece]} on ${f.lineTactic.front} to the ${f.lineTactic.backPiece === 'k' ? 'king' : NAME[f.lineTactic.backPiece]} behind it.`);
+  else if (f.lineTactic?.kind === 'skewer') bits.push(`A skewer: when the ${NAME[f.lineTactic.frontPiece]} on ${f.lineTactic.front} moves, the ${NAME[f.lineTactic.backPiece]} behind it can be taken.`);
+  if (f.trapped) bits.push(`The ${NAME[f.trapped.piece]} on ${f.trapped.square} is now trapped.`);
   if (f.check) bits.push('It gives check, so the opponent must answer it first.');
   if (f.hangsPiece && !f.captured) bits.push(`Watch out: the ${NAME[f.hangsPiece.piece]} on ${f.hangsPiece.square} could be taken.`);
   return bits.join(' ');

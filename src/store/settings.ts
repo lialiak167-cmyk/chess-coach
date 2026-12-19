@@ -1,5 +1,6 @@
 import { create } from 'zustand';
-import { get, set } from 'idb-keyval';
+import { set } from 'idb-keyval';
+import { hydrate } from './hydrate';
 
 interface Settings {
   loaded: boolean;
@@ -26,10 +27,13 @@ export const useSettings = create<Settings>((setState, getState) => ({
   eyes: '',
   neck: '',
   update: (p) => {
-    setState(p);
-    const { loaded: _l, update: _u, ...rest } = getState();
-    void set(KEY, rest);
+    setState(p); // show at once (e.g. a toggle), and save once the saved settings are in
+    gate.after(() => {
+      setState(p);
+      const { loaded: _l, update: _u, ...rest } = getState();
+      void set(KEY, rest);
+    });
   },
 }));
 
-void get(KEY).then((saved) => useSettings.setState({ ...(saved ?? {}), loaded: true }));
+const gate = hydrate(useSettings, KEY);

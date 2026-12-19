@@ -122,6 +122,14 @@ button { font: inherit; color: var(--text); border: 0; cursor: pointer; touch-ac
 .board-row { display: flex; gap: 8px; align-items: stretch; }
 .board-wrap { flex: 1; min-width: 0; padding: 5px; border-radius: var(--r-md); background: var(--board-frame); box-shadow: 0 var(--card-depth) 0 var(--edge), var(--shadow-soft), inset 0 0 0 2px rgba(255, 255, 255, .08); }
 .board-wrap > div > div { border-radius: 8px; overflow: hidden; }
+.board-wrap { position: relative; }
+.promo { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; border-radius: var(--r-md); background: color-mix(in srgb, var(--bg-deep) 82%, transparent); color: var(--text); font-weight: var(--fw-bold); }
+.promo-row { display: flex; gap: 8px; }
+.promo-row button { width: 64px; min-height: 76px; border-radius: var(--r-sm); display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(var(--surface-2), var(--surface) 90%); color: var(--text); box-shadow: 0 var(--btn-depth) 0 var(--edge), inset 0 2px 0 rgba(255, 255, 255, .14); }
+.promo-row button:active { transform: translateY(var(--btn-depth)); box-shadow: 0 0 0 var(--edge); }
+.promo-row small { font-size: 11px; }
+.promo-piece { font-size: 38px; line-height: 1; }
+.promo-piece.w { color: var(--text); } .promo-piece.b { color: var(--bg-deep); text-shadow: 0 0 2px var(--text), 0 0 1px var(--text); }
 .evalbar { width: 20px; background: #26352b; border-radius: var(--r-pill); position: relative; overflow: hidden; display: flex; flex-direction: column-reverse; flex: none; box-shadow: inset 0 2px 4px rgba(0, 0, 0, .5); }
 .evalbar.flip { flex-direction: column; }
 .evalbar-white { background: var(--board-light); transition: height .4s; }
@@ -252,3 +260,9 @@ h3.sub { font-size: 15px; margin: 14px 0 6px; color: var(--muted); }
 @keyframes flicker { from { transform: scale(1, 1) rotate(-2deg); } to { transform: scale(.94, 1.08) rotate(2deg); } }
 .flame-pop { position: fixed; z-index: 90; left: 50%; top: calc(18px + env(safe-area-inset-top)); transform: translateX(-50%); display: flex; align-items: center; gap: 10px; white-space: nowrap; padding: 6px 20px 6px 14px; border-radius: var(--r-pill); background: linear-gradient(var(--surface-2), var(--surface)); color: var(--gold-hi); font-size: 18px; box-shadow: 0 5px 0 var(--edge), 0 0 0 3px var(--flame-1), 0 12px 24px rgba(0, 0, 0, .5); animation: drop-in .6s var(--ease); }
 @keyframes drop-in { from { transform: translate(-50%, -90px); opacity: 0; } }
+
+/* Backup (Settings) and the weekly reminder (Home) */
+.backup p { margin: 0 0 8px; }
+.backup .confirm { margin-top: 10px; padding: 10px 12px; border-radius: var(--r-sm); background: var(--surface-2); }
+.backup-nudge { border: 2px solid var(--gold); }
+.backup-nudge p { margin: 4px 0 8px; }

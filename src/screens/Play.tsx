@@ -14,10 +14,22 @@ import { GameReview, type Result } from '../components/GameReview';
 interface Rec { uci: string; san: string; fenBefore: string; by: 'me' | 'bot' }
 interface Say { tone: 'info' | 'good' | 'warn' | 'bad'; text: string[]; retry?: boolean; pending?: boolean; mood?: Mood }
 
-const toUci = (from: string, to: string, fen: string) => {
+const toUci = (from: string, to: string, fen: string, promotion = 'q') => {
   const p = new Chess(fen).get(from as Square);
-  const promo = p?.type === 'p' && (to[1] === '8' || to[1] === '1') ? 'q' : '';
+  const promo = p?.type === 'p' && (to[1] === '8' || to[1] === '1') ? promotion : '';
   return from + to + promo;
+};
+/** Same position with the other side to move (for "what does the opponent threaten?"), or null when in check. */
+const nullMove = (fen: string) => {
+  const parts = fen.split(' ');
+  parts[1] = parts[1] === 'w' ? 'b' : 'w';
+  parts[3] = '-';
+  try {
+    const c = new Chess(parts.join(' '));
+    return c.isGameOver() ? null : c.fen();
+  } catch {
+    return null;
+  }
 };
 const apply = (chess: Chess, uci: string) =>
   chess.move({ from: uci.slice(0, 2) as Square, to: uci.slice(2, 4) as Square, promotion: uci[4] });
@@ -108,11 +120,11 @@ export function Play() {
 
   useEffect(() => () => getEngine().clearQueue(), []);
 
-  const onMove = (from: string, to: string): boolean => {
+  const onMove = (from: string, to: string, promotion?: string): boolean => {
     if (!myTurn || thinking || paused || over) return false;
     const g = game.current;
     const fenBefore = g.fen();
-    const uci = toUci(from, to, fenBefore);
+    const uci = toUci(from, to, fenBefore, promotion);
     let m;
     try {
       m = apply(g, uci);
@@ -143,7 +155,8 @@ export function Play() {
       const verdict: Verdict = classify(winDrop(best.cp, aft.cp, color), best.pv[0] === uci, cpLoss(best.cp, aft.cp, color), aft.cp * (color === 'w' ? 1 : -1));
       const text = await coach.critique({ fenBefore, moveUci: uci, bestLine: best, afterLine: aft, verdict });
       if (stale()) return;
-      const bad = verdict === 'mistake' || verdict === 'blunder';
+      // coach mode pauses on inaccuracies too, so the player can read what was wrong and try again
+      const bad = verdict === 'inaccuracy' || verdict === 'mistake' || verdict === 'blunder';
       setSay({
         tone: verdict === 'best' ? 'good' : verdict === 'good' ? 'info' : verdict === 'inaccuracy' ? 'warn' : 'bad',
         text: [`${VERDICT_LABEL[verdict]}`, text],
@@ -210,7 +223,14 @@ export function Play() {
     const best = await (pre.current ?? Promise.resolve(null));
     const last = recs[recs.length - 1];
     const parts: string[] = [];
-    if (last?.by === 'bot') parts.push(await coach.whyOpponent({ fen, bestLine: best ?? evalLine, lastMoveUci: last.uci, fenBeforeLast: last.fenBefore }));
+    if (last?.by === 'bot') {
+      // what would the bot do if it could move again? (engine "null move" search, skipped when in check)
+      const nf = myTurn && !over ? nullMove(fen) : null;
+      const g0 = gen.current;
+      const threatLine = nf ? await getEngine().analyse(nf, { depth: 10 }).then((l) => l[0]).catch(() => undefined) : undefined;
+      if (g0 !== gen.current) return;
+      parts.push(await coach.whyOpponent({ fen, bestLine: best ?? evalLine, lastMoveUci: last.uci, fenBeforeLast: last.fenBefore, threatLine }));
+    }
     if (best && myTurn && !over) parts.push(await coach.whyBest({ fen, bestLine: best }));
     setSay({ tone: 'info', mood: 'thinking', text: parts.length ? parts : ['Make a move first, then ask me why!'] });
   };
