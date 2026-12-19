@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
 import { Board } from './Board';
-import { CoachBubble } from './CoachBubble';
+import { CoachBubble, type Mood } from './CoachBubble';
 import { getEngine, type Line } from '../engine/engine';
 import { coachProvider as coach } from '../coach/ruleBased';
 import type { HintSteps } from '../coach/types';
@@ -9,7 +9,7 @@ import { applyUci, judge, toUci } from '../puzzles/judge';
 import { themeLabel, type Puzzle } from '../puzzles/types';
 
 export interface PuzzleResult { score: number; failed: boolean }
-interface Say { tone: 'info' | 'good' | 'warn' | 'bad'; text: string[]; retry?: boolean }
+interface Say { tone: 'info' | 'good' | 'warn' | 'bad'; text: string[]; retry?: boolean; mood?: Mood }
 
 const lineOf = (pv: string[]): Line => ({ cp: 0, mate: null, depth: 0, pv });
 const OPP_DELAY = 450;
@@ -137,19 +137,19 @@ export function PuzzleSolver({ puzzle, rush, lesson, onDone, onNext, nextLabel =
     const next = Math.min(hintStage + 1, 3);
     setHintStage(next);
     const hs = h as HintSteps;
-    setSay({ tone: 'info', text: [`Hint ${next}/3`, next === 1 ? hs.idea : next === 2 ? hs.target : hs.move] });
+    setSay({ tone: 'info', mood: 'thinking', text: [`Hint ${next}/3`, next === 1 ? hs.idea : next === 2 ? hs.target : hs.move] });
   };
 
   const showWhy = () => {
     if (lesson) {
       const n = lesson.notes;
       const text = status === 'play' && n ? [n[idx - 1] ? `Their last move: ${n[idx - 1]}` : '', n[idx] ? `Your move: ${n[idx]}` : lesson.why].filter(Boolean) : [lesson.why];
-      setSay({ tone: 'info', text });
+      setSay({ tone: 'info', mood: 'thinking', text });
       return;
     }
     const solved = status === 'solved';
     const text = coach.whyBest({ fen: solved ? puzzle.fen : fen, bestLine: lineOf(solved ? puzzle.solution : remaining) });
-    setSay({ tone: 'info', text: [text as string] });
+    setSay({ tone: 'info', mood: 'thinking', text: [text as string] });
   };
 
   const showSolution = () => {
@@ -183,7 +183,7 @@ export function PuzzleSolver({ puzzle, rush, lesson, onDone, onNext, nextLabel =
       )}
       <Board fen={fen} orientation={color === 'w' ? 'white' : 'black'} onMove={onMove} disabled={busy || done} highlights={highlights} arrows={arrows} />
       {!rush && say && (
-        <CoachBubble tone={say.tone}>
+        <CoachBubble tone={say.tone} mood={say.mood}>
           {say.text.map((t, i) => (i === 0 && say.text.length > 1 ? <b key={i} className="bt">{t}</b> : <p key={i}>{t}</p>))}
           {say.retry && !done && (
             <div className="row">

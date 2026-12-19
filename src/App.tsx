@@ -6,12 +6,14 @@ import { Puzzles } from './screens/Puzzles';
 import { Profile } from './screens/Profile';
 import { useProgress } from './store/progress';
 import { Watch } from './screens/Watch';
+import { UpdateBanner } from './components/UpdateBanner';
 
 export function App() {
   const tab = useNav((s) => s.tab);
   const toast = useProgress((s) => s.toast);
   return (
     <div className="app">
+      <UpdateBanner />
       <main className="screen">
         {tab === 'home' && <Home />}
         {tab === 'play' && <Play />}

@@ -104,8 +104,8 @@ export function Quick({ onExit }: { onExit: () => void }) {
   const gained = useProgress.getState().xp - xp0;
   return (
     <div className="pad">
-      <h1>Nice work! 🎉</h1>
-      <CoachBubble tone="good">You solved {solved} of {queue.length} puzzles and learned one idea. You earned {gained} XP.</CoachBubble>
+      <h1>Nice work!</h1>
+      <CoachBubble tone="good" mood="proud">You solved {solved} of {queue.length} puzzles and learned one idea. You earned {gained} XP.</CoachBubble>
       <button className="cta" onClick={onExit}>Done</button>
     </div>
   );

@@ -44,7 +44,7 @@ export function ReplayViewer({ item, onExit }: { item: WatchItem; onExit: () => 
         <button className="link" onClick={() => setFlip(!flip)} aria-label="Flip board">⇅</button>
       </div>
       <Board fen={cur ? cur.fenAfter : START_FEN} orientation={orientation} disabled highlights={highlights} />
-      <CoachBubble tone={cur && asked ? 'info' : undefined}>
+      <CoachBubble mood={cur && asked ? 'thinking' : 'happy'}>
         {!cur && <p>{item.blurb}</p>}
         {cur && !asked && <p><b>{label(i - 1)}</b>. Tap <b>?</b> to find out what this move means.</p>}
         {cur && asked && (
