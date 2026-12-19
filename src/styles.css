@@ -51,3 +51,17 @@ button { font: inherit; color: var(--text); border: 0; cursor: pointer; }
 .theme { background: var(--card); border-radius: 12px; min-height: 60px; padding: 8px 14px; text-align: left; display: flex; flex-direction: column; justify-content: center; }
 .theme span { color: var(--muted); font-size: 13px; }
 .delta { text-align: center; font-weight: 800; margin: 6px 0 0; } .delta.up { color: var(--green); } .delta.down { color: var(--bad); }
+
+.lesson { padding: 8px; } .lesson-top { display: flex; align-items: center; gap: 10px; padding: 0 4px 6px; }
+.lesson-top .link { min-width: 44px; font-size: 20px; text-decoration: none; }
+.dots { flex: 1; display: flex; gap: 4px; } .dots span { flex: 1; height: 6px; border-radius: 3px; background: var(--card2); }
+.dots span.done { background: var(--green); } .dots span.now { background: #c9e3a8; }
+.lesson-title { margin: 8px 4px; }
+.rule { background: #2f3a24; border: 2px solid var(--green); border-radius: 12px; padding: 10px 12px; margin: 8px 0; display: flex; flex-direction: column; gap: 4px; }
+.path { display: flex; flex-direction: column; gap: 14px; margin: 16px 0; }
+.tile { display: flex; align-items: center; gap: 12px; width: 62%; min-height: 64px; padding: 8px 12px; border-radius: 16px; background: var(--card); text-align: left; border: 2px solid transparent; }
+.tile .num { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--card2); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; }
+.tile .tt { display: flex; flex-direction: column; } .tile small { color: var(--muted); }
+.tile.current { border-color: var(--green); } .tile.current .num { background: var(--green); }
+.tile.done .num { background: var(--green-d); } .tile.locked { opacity: .5; }
+.center { text-align: center; }

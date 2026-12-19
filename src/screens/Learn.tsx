@@ -1,0 +1,57 @@
+import { useState } from 'react';
+import { CoachBubble } from '../components/CoachBubble';
+import { LessonPlayer } from '../components/LessonPlayer';
+import { UNITS } from '../learn/units';
+import { useLearn } from '../store/learn';
+
+export function Learn() {
+  const { completed, complete } = useLearn();
+  const [open, setOpen] = useState<string | null>(null);
+  const [note, setNote] = useState('');
+  const unit = UNITS.find((u) => u.id === open);
+
+  if (unit)
+    return (
+      <LessonPlayer
+        key={unit.id}
+        unit={unit}
+        onExit={() => setOpen(null)}
+        onFinish={() => {
+          complete(unit.id);
+          setOpen(null);
+        }}
+      />
+    );
+
+  const firstOpen = UNITS.findIndex((u) => !completed.includes(u.id));
+  return (
+    <div className="pad">
+      <h1>Learn</h1>
+      <CoachBubble>
+        {firstOpen < 0 ? 'You finished every unit so far. More are coming!' : `Follow the path from the top. Each unit takes about 3 minutes. Next: ${UNITS[firstOpen].title}.`}
+      </CoachBubble>
+      <div className="path">
+        {UNITS.map((u, k) => {
+          const done = completed.includes(u.id);
+          const locked = firstOpen >= 0 && k > firstOpen;
+          return (
+            <button
+              key={u.id}
+              className={`tile ${done ? 'done' : ''} ${locked ? 'locked' : ''} ${k === firstOpen ? 'current' : ''}`}
+              style={{ marginLeft: `${[0, 38, 56, 38, 0, 38, 56, 38][k % 8]}%` }}
+              onClick={() => (locked ? setNote(`Finish “${UNITS[firstOpen].title}” first.`) : (setNote(''), setOpen(u.id)))}
+            >
+              <span className="num">{done ? '✓' : locked ? '🔒' : k + 1}</span>
+              <span className="tt">
+                <b>{u.title}</b>
+                <small>{u.blurb}</small>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      {note && <p className="muted center">{note}</p>}
+      <p className="muted center">More units (endgames, traps, openings) come in later phases.</p>
+    </div>
+  );
+}

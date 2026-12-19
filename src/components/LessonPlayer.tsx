@@ -1,0 +1,63 @@
+import { useMemo, useState } from 'react';
+import { Board } from './Board';
+import { CoachBubble } from './CoachBubble';
+import { PuzzleSolver } from './PuzzleSolver';
+import type { InfoStep, MoveStep, Unit } from '../learn/units';
+import type { Puzzle } from '../puzzles/types';
+
+const toPuzzle = (unitId: string, i: number, s: MoveStep): Puzzle => ({ id: `${unitId}-${i}`, fen: s.fen, last: '', solution: s.line, rating: 0, themes: [] });
+
+/** Walks through a unit: explain → show on board → player makes the move → feedback. */
+export function LessonPlayer({ unit, onExit, onFinish }: { unit: Unit; onExit: () => void; onFinish: () => void }) {
+  const [i, setI] = useState(0);
+  const step = unit.steps[i];
+  const last = i === unit.steps.length - 1;
+  const next = () => (last ? onFinish() : setI(i + 1));
+
+  return (
+    <div className="lesson">
+      <div className="lesson-top">
+        <button className="link" onClick={onExit} aria-label="Leave lesson">✕</button>
+        <div className="dots">
+          {unit.steps.map((_, k) => (
+            <span key={k} className={k < i ? 'done' : k === i ? 'now' : ''} />
+          ))}
+        </div>
+        <span className="muted">{i + 1}/{unit.steps.length}</span>
+      </div>
+      {step.kind === 'info' ? (
+        <Info key={i} step={step} onNext={next} last={last} />
+      ) : (
+        <PuzzleSolver
+          key={i}
+          puzzle={toPuzzle(unit.id, i, step)}
+          lesson={{ prompt: step.prompt, why: step.why, miss: step.miss }}
+          onDone={() => undefined}
+          onNext={next}
+          nextLabel={last ? 'Finish unit 🎉' : 'Continue'}
+        />
+      )}
+    </div>
+  );
+}
+
+function Info({ step, onNext, last }: { step: InfoStep; onNext: () => void; last: boolean }) {
+  const highlights = useMemo(() => Object.fromEntries((step.squares ?? []).map((s) => [s, 'rgba(255,170,0,0.5)'])), [step]);
+  const arrows = (step.arrows ?? []).map(([from, to]) => ({ from, to }));
+  return (
+    <div>
+      <h2 className="lesson-title">{step.title}</h2>
+      {step.fen && <Board fen={step.fen} disabled highlights={highlights} arrows={arrows} />}
+      <CoachBubble>{step.text.map((t, k) => <p key={k}>{t}</p>)}</CoachBubble>
+      {step.rule && (
+        <div className="rule">
+          <b>🧠 Thinking rule</b>
+          <span>{step.rule}</span>
+        </div>
+      )}
+      <div className="actions">
+        <button className="primary" onClick={onNext}>{last ? 'Finish unit 🎉' : 'Got it'}</button>
+      </div>
+    </div>
+  );
+}

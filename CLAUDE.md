@@ -10,6 +10,7 @@ Vite + React 19 + TS, chess.js, react-chessboard v5 (options-object API), zustan
 - `src/engine/engine.ts` — Stockfish UCI wrapper (serialized queue, `analyse()` returns white-POV scores). Engine files are copied from node_modules to `public/engine/` by `scripts/copy-engine.mjs` (runs on predev/prebuild/pretest; gitignored).
 - `src/coach/` — `types.ts` (ExplanationProvider), `detectors.ts` (chess.js tactic detectors), `ruleBased.ts` (free provider), `claudeApi.ts` (disabled stub), `classify.ts` (eval drop -> best/good/inaccuracy/mistake/blunder).
 - `src/puzzles/` — `types.ts` (compact row format, theme labels), `data.ts` (load/daily/pick), `judge.ts` (move checking), `rating.ts` (Glicko-lite). Data: `public/puzzles/puzzles.json` (built by `scripts/build-puzzles.mjs`; fallback `scripts/seed-puzzles.mjs`; check with `scripts/verify-puzzles.mjs`).
+- `src/learn/units.ts` — Learn path content (units → info/move steps); tested in `units.test.ts`, engine-checked by `scripts/verify-lessons.mjs`. `LessonPlayer` renders a unit, using `PuzzleSolver` (lesson mode) for move steps.
 - `src/store/` — zustand stores persisted to IndexedDB.
 - `src/components/` — Board, EvalBar, CoachBubble, TabBar, PuzzleSolver. `src/screens/` — one file per tab.
 
