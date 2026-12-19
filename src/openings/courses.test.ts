@@ -62,7 +62,7 @@ describe('watch replays', () => {
 
   it('gives a plain-words fallback explanation for every ply', () => {
     for (const { l } of allLines.slice(0, 6)) for (const p of buildPlies(l.moves)) expect(explainPly(p).length).toBeGreaterThan(5);
-  });
+  }, 30_000); // runs the detectors on every ply: ~2s locally, timed out at 5s on the CI runner
 
   it('has the classic games', () => {
     const ids = REPLAYS.map((r) => r.id);
