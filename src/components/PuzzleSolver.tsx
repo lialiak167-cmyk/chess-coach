@@ -22,7 +22,7 @@ export function PuzzleSolver({ puzzle, rush, lesson, onDone, onNext, nextLabel =
   puzzle: Puzzle;
   rush?: boolean;
   /** Learn mode: hand-written texts replace the engine-based ones, and puzzle rating/themes are hidden. */
-  lesson?: { prompt: string; why: string; miss: string };
+  lesson?: { prompt: string; why: string; miss: string; /** optional per-ply explanations, aligned with puzzle.solution (used by opening drills) */ notes?: string[] };
   onDone: (r: PuzzleResult) => void;
   onNext?: () => void;
   nextLabel?: string;
@@ -102,7 +102,7 @@ export function PuzzleSolver({ puzzle, rush, lesson, onDone, onNext, nextLabel =
     }
     // correct, but the puzzle goes on: the opponent answers
     setBusy(true);
-    if (!rush) setSay({ tone: 'good', text: ['Correct! Keep going…'] });
+    if (!rush) setSay({ tone: 'good', text: [lesson?.notes?.[idx] ? `Correct! ${lesson.notes[idx]}` : 'Correct! Keep going…'] });
     const reply = puzzle.solution[idx + 1];
     window.setTimeout(() => {
       if (!alive.current) return;
@@ -142,7 +142,9 @@ export function PuzzleSolver({ puzzle, rush, lesson, onDone, onNext, nextLabel =
 
   const showWhy = () => {
     if (lesson) {
-      setSay({ tone: 'info', text: [lesson.why] });
+      const n = lesson.notes;
+      const text = status === 'play' && n ? [n[idx - 1] ? `Their last move: ${n[idx - 1]}` : '', n[idx] ? `Your move: ${n[idx]}` : lesson.why].filter(Boolean) : [lesson.why];
+      setSay({ tone: 'info', text });
       return;
     }
     const solved = status === 'solved';

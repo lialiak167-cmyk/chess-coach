@@ -11,8 +11,9 @@ Vite + React 19 + TS, chess.js, react-chessboard v5 (options-object API), zustan
 - `src/coach/` — `types.ts` (ExplanationProvider), `detectors.ts` (chess.js tactic detectors), `ruleBased.ts` (free provider), `claudeApi.ts` (disabled stub), `classify.ts` (eval drop -> best/good/inaccuracy/mistake/blunder).
 - `src/puzzles/` — `types.ts` (compact row format, theme labels), `data.ts` (load/daily/pick), `judge.ts` (move checking), `rating.ts` (Glicko-lite). Data: `public/puzzles/puzzles.json` (built by `scripts/build-puzzles.mjs`; fallback `scripts/seed-puzzles.mjs`; check with `scripts/verify-puzzles.mjs`).
 - `src/learn/units.ts` — Learn path content (units → info/move steps); tested in `units.test.ts`, engine-checked by `scripts/verify-lessons.mjs`. `LessonPlayer` renders a unit, using `PuzzleSolver` (lesson mode) for move steps.
+- `src/openings/` — `courses.ts` (8 opening courses, plain data, moves as `'SAN :: note'`), `drill.ts` (line -> puzzle). `src/watch/` — `replays.ts` (patterns + classic games), `play.ts` (SAN -> plies, `explainPly` fallback), `index.ts` (everything Watch can show). Checked by `courses.test.ts` and `scripts/verify-openings.mjs`.
 - `src/store/` — zustand stores persisted to IndexedDB.
-- `src/components/` — Board, EvalBar, CoachBubble, TabBar, PuzzleSolver. `src/screens/` — one file per tab.
+- `src/components/` — Board, EvalBar, CoachBubble, TabBar, PuzzleSolver. `src/screens/` — one file per tab (Openings is a section of Learn; Watch is its own tab). `ReplayViewer` and `OpeningDrill` are in components.
 
 ## Conventions
 - Mobile-first (390x844), dark theme, green accents, big touch targets (>=44px). Original art only; no chess.com assets.

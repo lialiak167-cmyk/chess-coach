@@ -30,7 +30,7 @@ export interface Unit {
 
 const NOT_THE_ONE = ' (If you found another good move, great, but this lesson wants a specific idea. Try again!)';
 
-export const UNITS: Unit[] = [
+const BASE: Unit[] = [
   {
     id: 'values',
     title: 'Piece values & trades',
@@ -358,4 +358,336 @@ export const UNITS: Unit[] = [
       },
     ],
   },
+
+  // ---- Added in phase 4 ----
+  {
+    id: 'opening',
+    title: 'Opening principles',
+    icon: '🚀',
+    blurb: 'Center, develop, castle.',
+    steps: [
+      {
+        kind: 'info',
+        title: 'Three golden rules',
+        text: [
+          '1) Fight for the center (the squares e4, d4, e5, d5) with pawns. 2) Develop your knights and bishops to active squares. 3) Castle early so your king is safe and your rook joins the game.',
+          'Do not move the same piece twice, do not bring the queen out early, and do not grab pawns while your pieces are still asleep.',
+        ],
+        fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+        squares: ['d4', 'e4', 'd5', 'e5'],
+        rule: 'Control the center, develop your pieces, castle early.',
+      },
+      {
+        kind: 'move',
+        fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+        prompt: 'Start the game: take space in the center with a pawn that also opens a diagonal for your bishop.',
+        line: ['e2e4'],
+        why: '1.e4 grabs the center and opens lines for the queen and the f1 bishop.',
+        miss: 'Push a central pawn two squares.' + NOT_THE_ONE,
+      },
+      {
+        kind: 'move',
+        fen: 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2',
+        prompt: 'Develop a knight toward the center. Bonus: attack a pawn while you do it.',
+        line: ['g1f3'],
+        why: 'Nf3 develops a piece, eyes the center and attacks the e5 pawn. Knights belong on the third rank early, not on the edge.',
+        miss: 'Which knight move attacks e5?' + NOT_THE_ONE,
+      },
+      {
+        kind: 'move',
+        fen: 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3',
+        prompt: 'You are Black. Develop your bishop to an active diagonal where it eyes the f2 pawn.',
+        line: ['f8c5'],
+        why: 'Bc5 develops with a threat-in-waiting against f2 and prepares castling. Active bishops beat passive pawn moves.',
+        miss: 'Your f8 bishop wants the diagonal that points at White\'s king side.' + NOT_THE_ONE,
+      },
+      {
+        kind: 'move',
+        fen: 'r1bqk2r/ppppbppp/2n2n2/4p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 2 5',
+        prompt: 'Almost every piece is developed. What is the next principle?',
+        line: ['e1g1'],
+        why: 'Castling kingside puts the king behind a wall of pawns and brings the rook toward the center. Do it before the middlegame fight starts.',
+        miss: 'Tuck the king away. Move the king two squares toward the rook.' + NOT_THE_ONE,
+      },
+      {
+        kind: 'info',
+        title: 'Common opening mistakes',
+        text: [
+          'Early queen raids (like 2.Qh5) lose time: the opponent develops with tempo by attacking the queen.',
+          'Moving a knight to the edge, making many pawn moves, or leaving the king in the center are the other big time-wasters. Count your developed pieces: you want more than your opponent.',
+        ],
+        rule: 'Every move in the opening should develop a piece, fight for the center, or prepare castling.',
+      },
+    ],
+  },
+  {
+    id: 'remove-defender',
+    title: 'Removing the defender',
+    icon: '🗡',
+    blurb: 'Take the guard, win the guarded.',
+    steps: [
+      {
+        kind: 'info',
+        title: 'Kill the guard',
+        text: [
+          'Sometimes a piece is protected, so you cannot take it. But you can capture (or chase away) the piece that protects it. Then the target is hanging.',
+          'Here the bishop on d5 is guarded only by the knight on f6. Bxf6 removes the guard: if gxf6, then Rxd5 wins the bishop.',
+        ],
+        fen: '6k1/5ppp/5n2/3b2B1/8/8/5PPP/3R2K1 w - - 0 1',
+        squares: ['f6', 'd5'],
+        arrows: [['g5', 'f6'], ['d1', 'd5']],
+        rule: 'If a piece is protected, ask: can I remove its defender?',
+      },
+      {
+        kind: 'move',
+        fen: '6k1/5ppp/5n2/3b2B1/8/8/5PPP/3R2K1 w - - 0 1',
+        prompt: 'Your rook attacks the bishop on d5, but the knight protects it. Remove the defender!',
+        line: ['g5f6', 'g7f6', 'd1d5'],
+        why: 'Bxf6 takes the only guard of d5. After gxf6 the bishop is hanging, and Rxd5 wins it. You gave a bishop (3) for a knight (3) and won a bishop (3).',
+        miss: 'Which of your pieces can capture the knight that protects d5?' + NOT_THE_ONE,
+      },
+      {
+        kind: 'move',
+        fen: '3r2k1/5ppp/8/8/3B2b1/5N2/5PPP/6K1 b - - 0 1',
+        prompt: 'Your rook attacks the bishop on d4, but the knight on f3 protects it. Remove the defender (you are Black)!',
+        line: ['g4f3', 'g2f3', 'd8d4'],
+        why: 'Bxf3 takes the knight that guarded d4. After gxf3 the white bishop has no protection, and Rxd4 wins it.',
+        miss: 'Your bishop on g4 attacks the defender of d4.' + NOT_THE_ONE,
+      },
+      {
+        kind: 'info',
+        title: 'Checklist',
+        text: [
+          'Whenever you see a protected enemy piece, look at its protectors. Can you capture one of them? Attack it with something cheaper? Chase it away with a check?',
+          'This is also how many mating attacks work: remove the piece that guards the king.',
+        ],
+        rule: 'Count defenders. If you can win the only one, the target falls.',
+      },
+    ],
+  },
+  {
+    id: 'retreat',
+    title: 'Retreat & defend',
+    icon: '🛡',
+    blurb: 'When your piece is attacked.',
+    steps: [
+      {
+        kind: 'info',
+        title: 'My piece is attacked: five answers',
+        text: [
+          'When something of yours is attacked, you have five options: 1) move it away (retreat), 2) defend it, 3) block the attack, 4) counter-attack something bigger, 5) capture the attacker.',
+          'Do not just run away automatically: first check whether you can capture the attacker or defend it with a useful developing move.',
+        ],
+        rule: 'If a piece is attacked, consider: move, defend, block, counter-attack, or retreat.',
+      },
+      {
+        kind: 'move',
+        fen: 'r1bqkbnr/2pp1ppp/p1n5/1p2p3/B3P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 5',
+        prompt: 'Your bishop on a4 is attacked by the b5 pawn. Where is the best retreat? (Do not give it away.)',
+        line: ['a4b3'],
+        why: 'Bb3 keeps the bishop on a nice diagonal aimed at f7. Bxb5 axb5 would lose a bishop for a pawn.',
+        miss: 'The bishop keeps its diagonal toward f7 if it goes to the b3 square.' + NOT_THE_ONE,
+      },
+      {
+        kind: 'move',
+        fen: 'rnbqkb1r/ppp2ppp/3p1n2/4N3/4P3/8/PPPP1PPP/RNBQKB1R w KQkq - 0 4',
+        prompt: 'A pawn attacks your knight on e5. Retreat to the square the knight came from.',
+        line: ['e5f3'],
+        why: 'Nf3 is safe, keeps an eye on the center, and the e4 pawn is protected. Moving the knight to f7 or g4 would just lose it.',
+        miss: 'Go back where you came from, to a square that is safe.' + NOT_THE_ONE,
+      },
+      {
+        kind: 'move',
+        fen: 'rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2',
+        prompt: 'You are Black. Your e5 pawn is attacked. Defend it with a move that also develops a piece.',
+        line: ['b8c6'],
+        why: 'Nc6 defends e5 AND develops a knight toward the center. Best of both worlds: a defence that also improves your position.',
+        miss: 'Which knight move protects e5?' + NOT_THE_ONE,
+      },
+      {
+        kind: 'info',
+        title: 'Block and counter-attack',
+        text: [
+          'Blocking works against attacks by bishops, rooks and queens: put a (cheaper) piece in between. Counter-attacking works when your threat is bigger than theirs, for example attacking their queen or giving check.',
+          'Always check what the opponent\'s last move attacks before you plan your own attack.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'weak-f7',
+    title: 'Weak f7 / f2',
+    icon: '🎯',
+    blurb: 'The softest spot at the start.',
+    steps: [
+      {
+        kind: 'info',
+        title: 'Why f7 and f2?',
+        text: [
+          'At the start, f7 (for Black) and f2 (for White) are protected ONLY by the king. A bishop on c4 plus a queen or knight can hit f7 twice.',
+          'Beginners often forget about it. Attack it when you can, and protect it when it is attacked.',
+        ],
+        fen: 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3',
+        squares: ['f7'],
+        arrows: [['c4', 'f7']],
+        rule: 'Count the attackers and defenders of f7 and f2 early in the game.',
+      },
+      {
+        kind: 'move',
+        fen: 'r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K2R w KQkq - 4 4',
+        prompt: 'Black forgot about f7. Your queen and bishop both attack it. Finish it!',
+        line: ['h5f7'],
+        why: 'Qxf7# is checkmate: the bishop on c4 protects the queen, and the king has no escape square. This is "Scholar\'s mate".',
+        miss: 'Take the pawn on f7 with the queen.' + NOT_THE_ONE,
+      },
+      {
+        kind: 'move',
+        fen: 'rnb1k1nr/pppp1ppp/8/2b1p3/P3P2q/2N5/1PPP1PPP/R1BQKBNR b KQkq - 0 4',
+        prompt: 'White ignored f2. You are Black and your queen and bishop both attack it. Mate!',
+        line: ['h4f2'],
+        why: 'Qxf2# is mate: the bishop on c5 protects the queen, so the king cannot take it and has no other square.',
+        miss: 'The f2 pawn is attacked twice. Take it with the queen.' + NOT_THE_ONE,
+      },
+      {
+        kind: 'move',
+        fen: 'r1bqkb1r/pppp1ppp/2n2n2/4p1N1/2B1P3/8/PPPP1PPP/RNBQK2R b KQkq - 5 4',
+        prompt: 'Now defend! White\'s knight and bishop both aim at f7. How do you hit back?',
+        line: ['d7d5'],
+        why: 'd5! opens the diagonal for your queen/bishop and hits the white bishop. If exd5 Na5 chases the bishop, and f7 stays safe. Fighting in the center is the best defence.',
+        miss: 'Counter-attack in the center with a pawn.' + NOT_THE_ONE,
+      },
+      {
+        kind: 'info',
+        title: 'Remember',
+        text: [
+          'For Black: do not leave f7 attacked twice. For White: keep an eye on f2 as well, especially when your queen leaves the first rank.',
+          'Developing your kingside and castling usually fixes the problem.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'endgames',
+    title: 'Basic endgames',
+    icon: '🏁',
+    blurb: 'King activity, opposition, passed pawns.',
+    steps: [
+      {
+        kind: 'info',
+        title: 'The king becomes a fighter',
+        text: [
+          'With few pieces left there is no danger of mate, so bring your king to the center. An active king is worth about a minor piece in the endgame.',
+          'Also remember: a PASSED pawn (no enemy pawn can stop it) wants to run to the end, and the king should escort it.',
+        ],
+        fen: '8/5pk1/6p1/8/8/6P1/5PK1/8 w - - 0 1',
+        rule: 'In the endgame, activate your king and make a passed pawn.',
+      },
+      {
+        kind: 'info',
+        title: 'Opposition',
+        text: [
+          'Kings face each other with ONE square between them. Whoever has to move must step aside, and the other king walks forward. Having the opposition is the key to king + pawn endgames.',
+          'Never place your king next to the enemy king: that is illegal, so the kings always keep a square apart.',
+        ],
+        fen: '4k3/8/4K3/8/8/8/8/8 w - - 0 1',
+        squares: ['e7'],
+        arrows: [['e6', 'e8']],
+        rule: 'Kings face each other with one square between: the side to move gives way.',
+      },
+      {
+        kind: 'move',
+        fen: '3k4/8/4K3/4P3/8/8/8/8 w - - 0 1',
+        prompt: 'King + pawn vs king. Lead your pawn: place your king in FRONT of it, on the 6th rank.',
+        line: ['e6f6'],
+        why: 'With the king on the 6th rank next to the pawn\'s path, the pawn can always advance and promote. Careful: stalemate tricks exist, so do not rush the pawn.',
+        miss: 'The king should stay on the 6th rank and keep guard in front of the pawn.' + NOT_THE_ONE,
+      },
+      {
+        kind: 'move',
+        fen: '8/4k3/P7/8/8/8/8/4K3 w - - 0 1',
+        prompt: 'A passed pawn far from the enemy king. How do you use it?',
+        line: ['a6a7'],
+        why: 'The black king is too far from a8. a7 and then a8=Q cannot be stopped. A passed pawn far away from the enemy king is a huge asset.',
+        miss: 'The pawn is faster than the black king. Push it.' + NOT_THE_ONE,
+      },
+      {
+        kind: 'info',
+        title: 'Rooks and pawns',
+        text: [
+          'Rooks belong BEHIND passed pawns (yours or theirs), because from there they support the pawn all the way up the board.',
+          'Basic rule for all endgames: when you are ahead, trade pieces, not pawns. When you are behind, avoid trades and look for stalemate or perpetual check tricks.',
+        ],
+        rule: 'Put your rook behind the passed pawn.',
+      },
+    ],
+  },
+  {
+    id: 'traps',
+    title: 'Common traps',
+    icon: '🪤',
+    blurb: 'Legal, Elephant, Scotch, Fried Liver.',
+    steps: [
+      {
+        kind: 'info',
+        title: 'Why learn traps?',
+        text: [
+          'A trap is a natural-looking move that loses to a hidden tactic. If you know the trap, you win quickly when your opponent falls for it, and you avoid it yourself.',
+          'Five classics follow: Legal\'s mate, the Elephant trap, the Scholar\'s mate defence, the Scotch Gambit trap and the Fried Liver idea.',
+        ],
+        rule: 'If the opponent offers a free queen or piece, ask WHY before you take it.',
+      },
+      {
+        kind: 'move',
+        fen: 'rn1qkbnr/ppp2p1p/3p2p1/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5',
+        prompt: 'Legal\'s mate! Black\'s bishop pins your knight, but you can sacrifice your queen. Find the key move.',
+        line: ['f3e5', 'g4d1', 'c4f7', 'e8e7', 'c3d5'],
+        why: 'Nxe5! If Bxd1, then Bxf7+ Ke7 Nd5# is a checkmate by three minor pieces. Black grabbed the queen but lost the king.',
+        miss: 'Your f3 knight is pinned but it can capture a central pawn.' + NOT_THE_ONE,
+      },
+      {
+        kind: 'move',
+        fen: 'r1bqkb1r/pppn1ppp/5n2/3N2B1/3P4/8/PP2PPPP/R2QKBNR b KQkq - 0 6',
+        prompt: 'The Elephant trap. White just took a pawn with Nxd5?? Punish it with the right capture (you are Black).',
+        line: ['f6d5', 'g5d8', 'f8b4', 'd1d2', 'b4d2', 'e1d2', 'e8d8'],
+        why: 'Nxd5! If Bxd8, then Bb4+ forks the king and queen: after Qd2 Bxd2+ Kxd2 Kxd8 Black is a piece up. The pinned d7 knight gives the trap its sting.',
+        miss: 'Recapture the knight with your own knight. It is safe thanks to a pin.' + NOT_THE_ONE,
+      },
+      {
+        kind: 'move',
+        fen: 'r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3',
+        prompt: 'Scholar\'s mate is coming (Qxf7#). You are Black. Defend AND hit the queen!',
+        line: ['g7g6'],
+        why: 'g6 attacks the queen and blocks the h5-f7 diagonal. After Qf3 Nf6 you are fine and developing. Do not play ...Nf6 at once: Qxf7 is mate!',
+        miss: 'Which pawn move kicks the queen away from f7?' + NOT_THE_ONE,
+      },
+      {
+        kind: 'move',
+        fen: 'r1bqk2r/pppp1ppp/2n2n2/2b3N1/2BpP3/8/PPP2PPP/RNBQK2R w KQkq - 2 6',
+        prompt: 'Scotch Gambit trap: Black\'s 5...Nf6?? ignores f7. Punish it!',
+        line: ['g5f7', 'd8e7', 'f7h8'],
+        why: 'Nxf7 forks the queen and the rook on h8. The knight wins the exchange and more. Remember: after 5.Ng5 Black must play ...Nh6.',
+        miss: 'Your g5 knight attacks f7 together with the bishop.' + NOT_THE_ONE,
+      },
+      {
+        kind: 'move',
+        fen: 'r1bqkb1r/ppp2ppp/2n5/3np1N1/2B5/8/PPPP1PPP/RNBQK2R w KQkq - 0 6',
+        prompt: 'Fried Liver idea: the Black knight took on d5. Sacrifice your knight on f7 to drag the king into the open!',
+        line: ['g5f7', 'e8f7', 'd1f3', 'f7e6', 'b1c3'],
+        why: 'Nxf7! Kxf7 Qf3+ and the king is forced into the open on e6, where White keeps attacking with Nc3. Beginners (and many experts) crack under the pressure.',
+        miss: 'Sacrifice the knight where the bishop already aims.' + NOT_THE_ONE,
+      },
+      {
+        kind: 'info',
+        title: 'Defend yourself',
+        text: [
+          'Every trap here starts with a natural-looking move. Slow down: before each move check the opponent\'s checks, captures and threats.',
+          'If something seems too good to be true, spend ten extra seconds looking for the trick.',
+        ],
+        rule: 'If it looks free, ask why it is free.',
+      },
+    ],
+  },
 ];
+
+const ORDER = ['values', 'cct', 'hanging', 'mates', 'opening', 'forks', 'pins', 'skewers', 'discovered', 'remove-defender', 'retreat', 'weak-f7', 'endgames', 'traps'];
+export const UNITS: Unit[] = ORDER.map((id) => BASE.find((u) => u.id === id)!);
