@@ -18,9 +18,11 @@ const OPP_DELAY = 450;
  * Plays one puzzle. Hint (3 stages), Why?, critique of a wrong move with "Try again", and "Show solution".
  * In `rush` mode there is no help and the first wrong move ends the puzzle at once.
  */
-export function PuzzleSolver({ puzzle, rush, onDone, onNext, nextLabel = 'Next puzzle' }: {
+export function PuzzleSolver({ puzzle, rush, lesson, onDone, onNext, nextLabel = 'Next puzzle' }: {
   puzzle: Puzzle;
   rush?: boolean;
+  /** Learn mode: hand-written texts replace the engine-based ones, and puzzle rating/themes are hidden. */
+  lesson?: { prompt: string; why: string; miss: string };
   onDone: (r: PuzzleResult) => void;
   onNext?: () => void;
   nextLabel?: string;
@@ -77,7 +79,8 @@ export function PuzzleSolver({ puzzle, rush, onDone, onNext, nextLabel = 'Next p
         finish(0, true);
         return false;
       }
-      void critiqueWrong(uci);
+      if (lesson) setSay({ tone: 'bad', text: [`${sanOf(chess.current.fen(), uci)} is not it`, lesson.miss], retry: true });
+      else void critiqueWrong(uci);
       return false; // piece snaps back; the player can try again
     }
     const m = applyUci(chess.current, uci);
@@ -89,7 +92,11 @@ export function PuzzleSolver({ puzzle, rush, onDone, onNext, nextLabel = 'Next p
       setStatus('solved');
       setIdx(puzzle.solution.length);
       const score = wrong ? 0 : hintStage > 0 ? 0.5 : 1;
-      if (!rush) setSay({ tone: 'good', text: ['Solved! 🎉', `${m.san} was the key. ${coach.whyBest({ fen: puzzle.fen, bestLine: lineOf(puzzle.solution) }) as string}`] });
+      if (!rush)
+        setSay({
+          tone: 'good',
+          text: ['Solved! 🎉', lesson ? lesson.why : `${m.san} was the key. ${coach.whyBest({ fen: puzzle.fen, bestLine: lineOf(puzzle.solution) }) as string}`],
+        });
       finish(score, false);
       return true;
     }
@@ -134,6 +141,10 @@ export function PuzzleSolver({ puzzle, rush, onDone, onNext, nextLabel = 'Next p
   };
 
   const showWhy = () => {
+    if (lesson) {
+      setSay({ tone: 'info', text: [lesson.why] });
+      return;
+    }
     const solved = status === 'solved';
     const text = coach.whyBest({ fen: solved ? puzzle.fen : fen, bestLine: lineOf(solved ? puzzle.solution : remaining) });
     setSay({ tone: 'info', text: [text as string] });
@@ -146,7 +157,7 @@ export function PuzzleSolver({ puzzle, rush, onDone, onNext, nextLabel = 'Next p
     const mv = remaining[0];
     setHint({ idea: '', target: '', move: '', from: mv.slice(0, 2), to: mv.slice(2, 4) });
     setHintStage(3);
-    setSay({ tone: 'info', text: [`The solution starts with ${sanOf(f, mv)}`, (coach.whyBest({ fen: f, bestLine: lineOf(remaining) }) as string)] });
+    setSay({ tone: 'info', text: [`The solution starts with ${sanOf(f, mv)}`, lesson ? lesson.why : (coach.whyBest({ fen: f, bestLine: lineOf(remaining) }) as string)] });
     finish(0, true);
   };
 
@@ -165,7 +176,7 @@ export function PuzzleSolver({ puzzle, rush, onDone, onNext, nextLabel = 'Next p
       {!rush && (
         <div className="puzzle-top">
           <b>{color === 'w' ? 'White' : 'Black'} to move</b>
-          <span className="muted">{done ? `Rating ${puzzle.rating} · ${puzzle.themes.slice(0, 3).map(themeLabel).join(', ')}` : ''}</span>
+          <span className="muted">{done && !lesson ? `Rating ${puzzle.rating} · ${puzzle.themes.slice(0, 3).map(themeLabel).join(', ')}` : ''}</span>
         </div>
       )}
       <Board fen={fen} orientation={color === 'w' ? 'white' : 'black'} onMove={onMove} disabled={busy || done} highlights={highlights} arrows={arrows} />
@@ -180,7 +191,7 @@ export function PuzzleSolver({ puzzle, rush, onDone, onNext, nextLabel = 'Next p
         </CoachBubble>
       )}
       {!rush && !say && !done && (
-        <CoachBubble>Find the best move for {color === 'w' ? 'White' : 'Black'}. Checks, captures, threats!</CoachBubble>
+        <CoachBubble>{lesson ? lesson.prompt : `Find the best move for ${color === 'w' ? 'White' : 'Black'}. Checks, captures, threats!`}</CoachBubble>
       )}
       {!rush && (
         <div className="actions">

@@ -7,11 +7,11 @@ export function Home() {
     <div className="pad">
       <h1>Chess Coach</h1>
       <CoachBubble>Hi! I'm Professor Hoot. Play a bot and I'll tell you what each move means. Tap <b>Hint</b> or <b>Why?</b> any time.</CoachBubble>
-      <button className="cta" onClick={() => go('puzzles')}>Solve puzzles</button>
+      <button className="cta" onClick={() => go('learn')}>Continue learning</button>
+      <button className="cta alt" onClick={() => go('puzzles')}>Solve puzzles</button>
       <button className="cta alt" onClick={() => go('play')}>Play a bot</button>
       <h2>Coming soon</h2>
       <ul className="soon">
-        <li>Learn path <span>phase 3</span></li>
         <li>Openings &amp; Watch <span>phase 4</span></li>
         <li>Progress &amp; Quick mode <span>phase 5</span></li>
       </ul>

@@ -21,3 +21,10 @@
 - **Daily puzzle:** deterministic from the date (rating 500–1300), same all day, done-flag stored per day.
 - **Puzzle Rush:** 3 minutes, 3 strikes, no hints, difficulty rises with the score (400 + 60 × score). Best score saved.
 - **Never repeat:** solved puzzle ids are stored and skipped until the pool runs out.
+
+## Phase 3 — Learn path
+- **Content:** `src/learn/units.ts` (plain data, no imports so Node can load it). 8 units: piece values & trades, checks/captures/threats, hanging pieces, basic checkmates (back rank, queen+king, rook ladder), forks, pins, skewers, discovered attacks. Endgames, traps, retreat/defend, removing the defender, weak f7/f2 and opening principles are left for later phases (they fit with Openings in phase 4).
+- **Steps:** `info` (explain + optional board with highlights/arrows + a "Thinking rule" callout) and `move` (player must find the move; optional opponent reply and a second player move). Move steps reuse `PuzzleSolver` in a `lesson` mode: same Hint (3 stages) / Why? / Try again / Show solution, but hand-written texts (`why`, `miss`) replace the engine critique. Any checkmating move is accepted on the last move of a line, like puzzles.
+- **Only the stored move counts** (besides mate). Another good move gets "not the one this lesson wants, try again". Positions were checked so the lesson move is the engine's best or within 40 cp.
+- **Verification:** `node scripts/verify-lessons.mjs` runs Stockfish over every move step (all 20 pass). Vitest checks FENs, that every line is legal, that mate lessons end in mate, and that squares/arrows are valid.
+- **Unlocking:** units unlock one after another; finishing a unit stores its id in IndexedDB (`learn-v1`). No XP/stars yet (phase 5).
