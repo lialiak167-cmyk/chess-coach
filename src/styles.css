@@ -40,3 +40,14 @@ button { font: inherit; color: var(--text); border: 0; cursor: pointer; }
 .actions button:disabled { opacity: .4; } .actions .primary { background: var(--green); }
 .row { display: flex; gap: 8px; margin-top: 8px; }
 .mini { min-height: 44px; padding: 0 16px; border-radius: 10px; background: var(--green); font-weight: 700; } .mini.ghost { background: var(--card2); }
+
+.card { background: var(--card); border-radius: 14px; padding: 14px; }
+.ratingcard { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.ratingcard .big { font-size: 40px; font-weight: 800; line-height: 1.1; } .ratingcard .right { text-align: right; font-size: 13px; }
+.pad.tight { padding: 8px; }
+.puzzle-top, .rush-top { display: flex; justify-content: space-between; align-items: center; padding: 4px 4px 8px; min-height: 36px; }
+.rush-top { font-size: 18px; }
+.themes { display: grid; gap: 8px; }
+.theme { background: var(--card); border-radius: 12px; min-height: 60px; padding: 8px 14px; text-align: left; display: flex; flex-direction: column; justify-content: center; }
+.theme span { color: var(--muted); font-size: 13px; }
+.delta { text-align: center; font-weight: 800; margin: 6px 0 0; } .delta.up { color: var(--green); } .delta.down { color: var(--bad); }
