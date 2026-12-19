@@ -1,0 +1,84 @@
+/*
+ * DESIGN TOKENS — the single source of truth for colours, sizes, radii, shadows and type.
+ * Everything else (styles.css, the Coach owl SVG, scripts/build-icons.mjs) reads from here.
+ * Style: playful "puzzle map" look — deep dark green, gold for rewards, chunky 3D buttons.
+ */
+:root {
+  /* ---- surfaces (deep dark green) ---- */
+  --bg-deep: #0b2218;      /* page edge, tab bar, theme-color */
+  --bg: #11321f;           /* page background */
+  --surface: #1b4a2f;      /* cards */
+  --surface-2: #24603c;    /* raised / secondary buttons */
+  --edge: #07170f;         /* bottom "thickness" of cards and buttons */
+  --line: rgba(255, 255, 255, 0.08);
+
+  /* ---- greens (action) ---- */
+  --green: #58c45a;
+  --green-hi: #7be07b;
+  --green-edge: #2b8a3c;
+  --green-ink: #0d3b1c;
+
+  /* ---- gold (XP, stars, rewards, highlights) ---- */
+  --gold: #ffc83d;
+  --gold-hi: #ffe27a;
+  --gold-edge: #c98a0c;
+  --gold-ink: #4a3000;
+
+  /* ---- text ---- */
+  --text: #fbf6e4;
+  --muted: #a6c8b0;
+
+  /* ---- feedback ---- */
+  --warn: #ff9f43;
+  --bad: #ff6b5e;
+  --bad-edge: #b8362b;
+  --info: #6fc3ff;
+
+  /* ---- board ---- */
+  --board-light: #f3ecc9;
+  --board-dark: #5fa043;
+  --board-frame: #0a2216;
+
+  /* ---- coach owl (Professor Hoot) ---- */
+  --owl-body: #9b6b3a;
+  --owl-body-dark: #6e4624;
+  --owl-face: #e9cf9a;
+  --owl-belly: #f5e6bd;
+  --owl-line: #3d2412;
+  --owl-beak: #ffb52e;
+  --owl-eye: #ffffff;
+  --owl-pupil: #1c1209;
+  --owl-blush: #ff8f7a;
+
+  /* ---- radii ---- */
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 22px;
+  --r-pill: 999px;
+
+  /* ---- sizes ---- */
+  --tap: 48px;             /* minimum touch target (>= 44) */
+  --btn-h: 58px;           /* big call-to-action */
+  --btn-depth: 5px;        /* 3D thickness of buttons */
+  --card-depth: 4px;
+  --tabbar-h: 64px;
+  --node: 68px;            /* level-map node diameter */
+  --owl: 56px;             /* coach size in bubbles */
+  --pad: 16px;
+  --content-max: 560px;
+
+  /* ---- shadows ---- */
+  --shadow-soft: 0 10px 22px rgba(0, 0, 0, 0.28);
+  --shadow-gold: 0 0 0 3px rgba(255, 200, 61, 0.35), 0 8px 20px rgba(255, 200, 61, 0.25);
+
+  /* ---- type ---- */
+  --font: ui-rounded, 'SF Pro Rounded', 'Nunito', 'Baloo 2', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fw-bold: 800;
+  --fs-title: 30px;
+  --fs-h2: 20px;
+  --fs-body: 16px;
+  --fs-small: 13px;
+
+  /* ---- motion ---- */
+  --ease: cubic-bezier(0.3, 1.4, 0.5, 1);
+}

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Chess, type Square } from 'chess.js';
 import { Board } from '../components/Board';
 import { EvalBar } from '../components/EvalBar';
-import { CoachBubble } from '../components/CoachBubble';
+import { CoachBubble, type Mood } from '../components/CoachBubble';
 import { BOTS, botMove, type BotLevel } from '../engine/bots';
 import { getEngine, type Line } from '../engine/engine';
 import { classify, VERDICT_LABEL, winDrop } from '../coach/classify';
@@ -12,7 +12,7 @@ import { useSettings } from '../store/settings';
 import { GameReview, type Result } from '../components/GameReview';
 
 interface Rec { uci: string; san: string; fenBefore: string; by: 'me' | 'bot' }
-interface Say { tone: 'info' | 'good' | 'warn' | 'bad'; text: string[]; retry?: boolean; pending?: boolean }
+interface Say { tone: 'info' | 'good' | 'warn' | 'bad'; text: string[]; retry?: boolean; pending?: boolean; mood?: Mood }
 
 const toUci = (from: string, to: string, fen: string) => {
   const p = new Chess(fen).get(from as Square);
@@ -183,7 +183,7 @@ export function Play() {
     setHint(h);
     const next = Math.min(hintStage + 1, 3);
     setHintStage(next);
-    setSay({ tone: 'info', text: [`Hint ${next}/3`, next === 1 ? h.idea : next === 2 ? h.target : h.move] });
+    setSay({ tone: 'info', mood: 'thinking', text: [`Hint ${next}/3`, next === 1 ? h.idea : next === 2 ? h.target : h.move] });
   };
 
   const showWhy = async () => {
@@ -192,7 +192,7 @@ export function Play() {
     const parts: string[] = [];
     if (last?.by === 'bot') parts.push(await coach.whyOpponent({ fen, bestLine: best ?? evalLine, lastMoveUci: last.uci, fenBeforeLast: last.fenBefore }));
     if (best && myTurn && !over) parts.push(await coach.whyBest({ fen, bestLine: best }));
-    setSay({ tone: 'info', text: parts.length ? parts : ['Make a move first, then ask me why!'] });
+    setSay({ tone: 'info', mood: 'thinking', text: parts.length ? parts : ['Make a move first, then ask me why!'] });
   };
 
   const highlights: Record<string, string> = {};
@@ -241,7 +241,7 @@ export function Play() {
         <Board fen={fen} orientation={color === 'w' ? 'white' : 'black'} onMove={onMove} disabled={!myTurn || thinking || paused || over} highlights={highlights} arrows={arrows} />
       </div>
       {say && (
-        <CoachBubble tone={say.tone}>
+        <CoachBubble tone={say.tone} mood={say.mood}>
           {say.text.map((t, i) => (i === 0 && say.text.length > 1 ? <b key={i} className="bt">{t}</b> : <p key={i}>{t}</p>))}
           {paused && (
             <div className="row">

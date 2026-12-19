@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { CoachBubble } from '../components/CoachBubble';
+import { Hero } from '../components/Hero';
 import { useNav } from '../components/TabBar';
 import { levelOf } from '../progress/xp';
 import { suggest } from '../progress/insights';
@@ -22,10 +23,10 @@ export function Home() {
   const next = suggest({ dailyDone: daily?.day === todayKey(), gamesPlayed: p.games.length, practice, firstUnfinished, unitTitle });
   return (
     <div className="pad">
-      <h1>Chess Coach</h1>
+      <Hero />
       <div className="card">
         <div className="row-between">
-          <span><b>Level {lv.level}</b> · {p.xp} XP</span>
+          <span><b>Level {lv.level}</b> · <span className="xp">{p.xp} XP</span></span>
           <span>🔥 {shownStreak(p)} day{shownStreak(p) === 1 ? '' : 's'}</span>
         </div>
         <div className="bar"><i style={{ width: `${Math.min(100, (100 * today) / p.goal)}%` }} /></div>

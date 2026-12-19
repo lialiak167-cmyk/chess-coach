@@ -1,5 +1,22 @@
 import { createRoot } from 'react-dom/client';
+import { registerSW } from 'virtual:pwa-register';
 import { App } from './App';
+import { useUpdate } from './components/UpdateBanner';
+import './design/tokens.css';
 import './styles.css';
 
 createRoot(document.getElementById('root')!).render(<App />);
+
+// PWA auto-update: when a new version is deployed the service worker waits; we show a banner and
+// reload on tap. An installed iPhone app is rarely restarted, so also look for updates hourly and on resume.
+const updateSW = registerSW({
+  onNeedRefresh() {
+    useUpdate.setState({ ready: true, apply: () => void updateSW(true) });
+  },
+  onRegisteredSW(_url, reg) {
+    if (!reg) return;
+    const check = () => void reg.update().catch(() => undefined);
+    setInterval(check, 60 * 60 * 1000);
+    document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && check());
+  },
+});

@@ -7,20 +7,22 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: 'autoUpdate',
-      includeAssets: ['icon.svg'],
+      registerType: 'prompt',
+      includeAssets: ['icon.svg', 'favicon.ico', 'favicon-32.png', 'apple-touch-icon.png'],
       manifest: {
         name: 'Chess Coach',
         short_name: 'Chess Coach',
         description: 'Personal chess lessons, puzzles, coach and bots',
-        theme_color: '#262421',
-        background_color: '#262421',
+        theme_color: '#0b2218', // = --bg-deep in src/design/tokens.css
+        background_color: '#0b2218',
         display: 'standalone',
         start_url: '/chess-coach/',
         scope: '/chess-coach/',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: 'icon-maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+          { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {
