@@ -4,6 +4,7 @@ import { Learn } from './screens/Learn';
 import { Play } from './screens/Play';
 import { Puzzles } from './screens/Puzzles';
 import { Soon } from './screens/Soon';
+import { Watch } from './screens/Watch';
 
 export function App() {
   const tab = useNav((s) => s.tab);
@@ -14,7 +15,7 @@ export function App() {
         {tab === 'play' && <Play />}
         {tab === 'learn' && <Learn />}
         {tab === 'puzzles' && <Puzzles />}
-        {tab === 'watch' && <Soon title="Watch" phase={4} text="Step through opening lines and classic games, with a “?” on every move." />}
+        {tab === 'watch' && <Watch />}
         {tab === 'profile' && <Soon title="Profile" phase={5} text="XP, streak, stats, strengths and what to practice next." />}
       </main>
       <TabBar />

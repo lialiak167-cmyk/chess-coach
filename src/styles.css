@@ -65,3 +65,14 @@ button { font: inherit; color: var(--text); border: 0; cursor: pointer; }
 .tile.current { border-color: var(--green); } .tile.current .num { background: var(--green); }
 .tile.done .num { background: var(--green-d); } .tile.locked { opacity: .5; }
 .center { text-align: center; }
+
+.grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.seg { display: flex; background: var(--card); border-radius: 12px; padding: 4px; gap: 4px; margin-bottom: 8px; }
+.seg button { flex: 1; min-height: 44px; border-radius: 9px; background: none; font-weight: 700; color: var(--muted); }
+.seg button.on { background: var(--green); color: #fff; }
+.bul { padding-left: 20px; margin: 4px 0; } .bul li { margin: 6px 0; }
+.lcard { margin: 8px 0; } .lcard p { margin: 4px 0 0; font-size: 14px; }
+.movelist { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; }
+.movelist button { min-height: 40px; min-width: 44px; padding: 0 8px; border-radius: 8px; background: var(--card); font-weight: 600; }
+.movelist button small { color: var(--muted); margin-right: 3px; font-weight: 400; }
+.movelist button.on { background: var(--green); color: #fff; } .movelist button.on small { color: #e4f3d4; }

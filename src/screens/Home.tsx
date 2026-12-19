@@ -10,9 +10,9 @@ export function Home() {
       <button className="cta" onClick={() => go('learn')}>Continue learning</button>
       <button className="cta alt" onClick={() => go('puzzles')}>Solve puzzles</button>
       <button className="cta alt" onClick={() => go('play')}>Play a bot</button>
+      <button className="cta alt" onClick={() => go('watch')}>Watch openings &amp; classic games</button>
       <h2>Coming soon</h2>
       <ul className="soon">
-        <li>Openings &amp; Watch <span>phase 4</span></li>
         <li>Progress &amp; Quick mode <span>phase 5</span></li>
       </ul>
     </div>
