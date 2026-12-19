@@ -1,13 +1,15 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { CoachBubble } from '../components/CoachBubble';
 import { useNav } from '../components/TabBar';
 import { UNITS } from '../learn/units';
-import { BADGES, levelOf } from '../progress/xp';
+import { levelOf } from '../progress/xp';
 import { insightsOf, practiceNext } from '../progress/insights';
 import { themeLabel } from '../puzzles/types';
 import { useLearn } from '../store/learn';
 import { shownStreak, todayXp, useProgress } from '../store/progress';
 import { usePuzzles } from '../store/puzzles';
+import { Collection } from './Collection';
+import { Settings } from './Settings';
 
 export const unitTitle = (id: string) => UNITS.find((u) => u.id === id)?.title ?? id;
 
@@ -39,6 +41,7 @@ export function Profile() {
   const open = useNav((s) => s.open);
   const { rating, history, themeStats } = usePuzzles();
   const { ins, practice } = usePractice();
+  const [view, setView] = useState<'stats' | 'collection' | 'settings'>('stats');
   const lv = levelOf(p.xp);
   const today = todayXp(p);
   const streak = shownStreak(p);
@@ -49,6 +52,11 @@ export function Profile() {
   return (
     <div className="pad">
       <h1>Profile</h1>
+      <div className="seg">
+        {(['stats', 'collection', 'settings'] as const).map((v) => (
+          <button key={v} className={view === v ? 'on' : ''} onClick={() => setView(v)}>{v === 'stats' ? 'Stats' : v === 'collection' ? 'Collection' : 'Settings'}</button>
+        ))}
+      </div>
       <div className="card">
         <div className="row-between">
           <div><div className="muted">Level</div><div className="big">{lv.level}</div></div>
@@ -73,6 +81,8 @@ export function Profile() {
         <div className="muted small">Best streak: {p.streak.best} days</div>
       </div>
 
+      {view === 'stats' ? (
+      <>
       <h2>What to practice next</h2>
       {practice.map((x) => (
         <button key={x.label} className="cta alt practice" onClick={() => open(x.go.tab, { theme: x.go.theme, unit: x.go.unit })}>
@@ -128,16 +138,12 @@ export function Profile() {
         )}
       </div>
 
-      <h2>Badges {p.badges.length}/{BADGES.length}</h2>
-      <div className="badges">
-        {BADGES.map((b) => (
-          <div key={b.id} className={`badge ${p.badges.includes(b.id) ? 'got' : ''}`} title={b.text}>
-            <span>{b.icon}</span>
-            <b>{b.title}</b>
-            <small>{b.text}</small>
-          </div>
-        ))}
-      </div>
+      </>
+      ) : view === 'collection' ? (
+        <Collection onSettings={() => setView('settings')} />
+      ) : (
+        <Settings />
+      )}
     </div>
   );
 }

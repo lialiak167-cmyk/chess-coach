@@ -1,6 +1,8 @@
 import { create } from 'zustand';
 import { get, set } from 'idb-keyval';
-import { BADGES, NO_COUNTERS, XP, bumpStreak, dayKey, liveStreak, newBadges, puzzleXp, type Counters, type Streak } from '../progress/xp';
+import { useCelebrate } from './celebrate';
+import { play } from '../sound/sfx';
+import { BADGES, levelOf, NO_COUNTERS, XP, bumpStreak, dayKey, liveStreak, newBadges, puzzleXp, type Counters, type Streak } from '../progress/xp';
 import type { GameSummary } from '../progress/insights';
 
 interface ProgressState {
@@ -49,6 +51,12 @@ export const useProgress = create<ProgressState>((setState, getState) => {
     const fresh = newBadges(counters, s.badges);
     setState({ xp: nextXp, streak, days, counters, badges: [...s.badges, ...fresh.map((b) => b.id)] });
     save();
+    if (s.loaded) {
+      const lv = levelOf(nextXp).level;
+      if (lv > levelOf(s.xp).level) useCelebrate.getState().show({ kind: 'level', level: lv });
+      if (streak.count > liveStreak(s.streak, today) && streak.last === today) useCelebrate.getState().flameUp(streak.count);
+      if (fresh.length) play('star');
+    }
     const msg = [xp > 0 ? `+${xp} XP${why ? ` · ${why}` : ''}` : '', ...fresh.map((b) => `${b.icon} Badge: ${b.title}`)].filter(Boolean).join('  ');
     if (msg) say(msg);
   };
