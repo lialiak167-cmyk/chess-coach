@@ -10,3 +10,14 @@
 - **Game Review** at game end is a placeholder (Phase 5).
 - **PWA icons:** simple generated PNGs; replace with nicer art later.
 - **Pages base:** `/chess-coach/`. The owner must set Settings → Pages → Source = "GitHub Actions" once.
+
+## Phase 2 — Puzzles
+- **Puzzle data:** `public/puzzles/puzzles.json`, compact rows `[id, fen, lastMove, solution, rating, themes]`. `fen` is the position AFTER the opponent's set-up move (player to move), so the app needs no conversion at runtime. `scripts/build-puzzles.mjs` converts the Lichess CSV (CC0) into this format: rating 400–1800, low rating deviation, popular, spread round-robin over ~20 themes × 4 rating bands, ~5,000 puzzles.
+- **Download status:** the real Lichess file was downloaded and `public/puzzles/puzzles.json` holds 5,000 puzzles (ratings 400–1799, ~700 KB). Node's built-in zstd decoder stops after the first frame of that file, so build with `zstd -dc lichess_db_puzzle.csv.zst | node scripts/build-puzzles.mjs - 5000`. `scripts/seed-puzzles.mjs` (12 hand-written puzzles verified with Stockfish) is only a fallback if the download is ever unavailable; it overwrites the JSON, so do not run it casually.
+- **Verification:** `node scripts/verify-puzzles.mjs [N]` checks the first N puzzles' solution moves against Stockfish (the first 40 and all 12 seeds passed); the Vitest suite checks every puzzle's moves are legal and mate-in-N puzzles end in mate.
+- **Checking moves:** like Lichess, any checkmating move is accepted even if it is not the stored one. A wrong move snaps back; the coach explains it (rule-based critique + a depth-10 engine look) with "Try again".
+- **Hints/Why in puzzles** use the stored solution, not the engine, so they are instant and always match the puzzle.
+- **Rating:** "Glicko-lite" = one Glicko-1 update per puzzle, puzzle RD fixed at 50, floor RD 60, start 600/RD 250. Score 1 = clean, 0.5 = hints used, 0 = wrong move or solution shown. Only "Rated puzzles" change the rating; theme practice and the daily puzzle only feed theme stats.
+- **Daily puzzle:** deterministic from the date (rating 500–1300), same all day, done-flag stored per day.
+- **Puzzle Rush:** 3 minutes, 3 strikes, no hints, difficulty rises with the score (400 + 60 × score). Best score saved.
+- **Never repeat:** solved puzzle ids are stored and skipped until the pool runs out.
