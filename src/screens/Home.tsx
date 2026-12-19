@@ -1,0 +1,20 @@
+import { CoachBubble } from '../components/CoachBubble';
+import { useNav } from '../components/TabBar';
+
+export function Home() {
+  const go = useNav((s) => s.go);
+  return (
+    <div className="pad">
+      <h1>Chess Coach</h1>
+      <CoachBubble>Hi! I'm Professor Hoot. Play a bot and I'll tell you what each move means. Tap <b>Hint</b> or <b>Why?</b> any time.</CoachBubble>
+      <button className="cta" onClick={() => go('play')}>Play a bot</button>
+      <h2>Coming soon</h2>
+      <ul className="soon">
+        <li>Puzzles <span>phase 2</span></li>
+        <li>Learn path <span>phase 3</span></li>
+        <li>Openings &amp; Watch <span>phase 4</span></li>
+        <li>Progress &amp; Quick mode <span>phase 5</span></li>
+      </ul>
+    </div>
+  );
+}
